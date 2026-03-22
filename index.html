@@ -34,11 +34,11 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .hdr{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),10px) 14px 10px;
   background:linear-gradient(180deg,#1a1208,rgba(26,18,8,0.92));
   border-bottom:1px solid var(--border);flex-shrink:0;}
-.hdr-title{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--gold2);letter-spacing:.07em;text-transform:uppercase;}
+.hdr-title{font-family:'Cinzel',serif;font-size:15px;font-weight:600;color:var(--gold2);letter-spacing:.07em;text-transform:uppercase;}
 .avatar-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);background:var(--ink2);
   display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:border-color .2s,transform .15s;}
 .avatar-btn:hover{border-color:var(--gold2);transform:scale(1.05);}
-.avatar-btn span{font-family:'Cinzel',serif;font-weight:700;color:var(--gold2);font-size:13px;}
+.avatar-btn span{font-family:'Cinzel',serif;font-weight:700;color:var(--gold2);font-size:15px;}
 
 /* ── Stat bar (replaces stat-band) – visible on all screens ── */
 .stat-bar{
@@ -48,8 +48,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
   flex-shrink:0;
 }
 .sb-left{display:flex;flex-direction:column;gap:2px;}
-.sb-name{font-family:'Cinzel',serif;font-size:17px;font-weight:700;color:var(--parch);line-height:1;}
-.sb-sub{font-size:11px;color:var(--muted);font-style:italic;}
+.sb-name{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--parch);line-height:1;}
+.sb-sub{font-size:13px;color:var(--muted);font-style:italic;}
 .sb-right{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
 
 /* PDV block – prominent */
@@ -59,6 +59,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
   border-radius:6px;padding:4px 10px;min-width:72px;
 }
 .pdv-block .pdv-num{
+
   font-family:'IM Fell English',serif;font-size:22px;font-style:italic;
   color:var(--blood2);line-height:1;white-space:nowrap;
 }
@@ -67,8 +68,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 /* Small badges */
 .badge{background:rgba(184,134,11,0.1);border:1px solid var(--border);
   border-radius:6px;padding:3px 7px;text-align:center;flex-shrink:0;}
-.badge .bval{font-family:'Cinzel',serif;font-size:13px;color:var(--gold2);}
-.badge .blbl{font-size:9px;color:var(--muted);}
+.badge .bval{font-family:'Cinzel',serif;font-size:15px;color:var(--gold2);}
+.badge .blbl{font-size:11px;color:var(--muted);}
 .badge.blue .bval{color:#5b9bd5;}
 .badge.purple .bval{color:#b07fd4;}
 .badge.green .bval{color:#5ab55a;}
@@ -89,11 +90,11 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .nav-btn.active{color:var(--gold2);}
 .nav-btn.active::after{content:'';position:absolute;top:0;left:15%;right:15%;height:2px;
   background:var(--gold2);border-radius:0 0 2px 2px;}
-.nav-icon{font-size:17px;line-height:1;}
+.nav-icon{font-size:20px;line-height:1;}
 
 /* Panel */
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;}
-.panel-title{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--gold);
+.panel-title{font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--gold);
   letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;
   display:flex;align-items:center;gap:8px;}
 .panel-title::before,.panel-title::after{content:'';flex:1;height:1px;background:var(--border);}
@@ -107,9 +108,9 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .cbox:active{transform:scale(.95);}
 .cbox.rolling{animation:shake .28s ease;}
 @keyframes shake{0%,100%{transform:none;}30%{transform:rotate(-3deg);}70%{transform:rotate(3deg);}}
-.cbox .cname{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--gold);letter-spacing:.1em;}
-.cbox .cmod{font-size:11px;color:var(--muted);margin:1px 0 3px;}
-.cbox .cres{font-family:'IM Fell English',serif;font-size:24px;font-style:italic;color:var(--parch);line-height:1;min-height:28px;}
+.cbox .cname{font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--gold);letter-spacing:.1em;}
+.cbox .cmod{font-size:13px;color:var(--muted);margin:1px 0 3px;}
+.cbox .cres{font-family:'IM Fell English',serif;font-size:28px;font-style:italic;color:var(--parch);line-height:1;min-height:28px;}
 .flash-overlay{position:absolute;inset:0;background:rgba(184,134,11,0.25);border-radius:inherit;opacity:0;pointer-events:none;}
 .cbox.flashing .flash-overlay{animation:fla .3s ease;}
 @keyframes fla{0%{opacity:1;}100%{opacity:0;}}
@@ -124,9 +125,9 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .atk-btn:active{transform:scale(.95);}
 .atk-btn.rolling{animation:shake .28s ease;}
 .atk-btn .atk-icon{font-size:20px;line-height:1;}
-.atk-btn .atk-lbl{font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center;}
-.atk-btn .atk-mod{font-size:11px;margin-top:1px;}
-.atk-btn .atk-res{font-family:'IM Fell English',serif;font-size:26px;font-style:italic;line-height:1;min-height:29px;}
+.atk-btn .atk-lbl{font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center;}
+.atk-btn .atk-mod{font-size:13px;margin-top:1px;}
+.atk-btn .atk-res{font-family:'IM Fell English',serif;font-size:30px;font-style:italic;line-height:1;min-height:29px;}
 .atk-btn.contact{border-color:var(--contact);background:rgba(192,57,43,0.08);color:var(--contact);}
 .atk-btn.contact:hover{background:rgba(192,57,43,0.16);box-shadow:0 0 14px rgba(192,57,43,0.3);}
 .atk-btn.contact.off{border-style:dashed;opacity:.85;}
@@ -142,8 +143,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .degats-zone.active-contact{border-color:var(--contact);}
 .degats-zone.active-distance{border-color:var(--distance);}
 .degats-zone.active-magique{border-color:var(--magique);}
-.degats-label{font-family:'Cinzel',serif;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
-.degats-arme{font-size:13px;color:var(--parch);font-style:italic;margin-bottom:4px;}
+.degats-label{font-family:'Cinzel',serif;font-size:12px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.degats-arme{font-size:15px;color:var(--parch);font-style:italic;margin-bottom:4px;}
 .degats-val{font-family:'IM Fell English',serif;font-size:50px;font-style:italic;color:var(--parch);line-height:1;}
 .degats-val.crit{color:var(--gold2);}
 .degats-detail{font-size:12px;color:var(--muted);margin-top:3px;}
@@ -177,7 +178,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .hp-fill{height:100%;border-radius:4px;transition:width .4s ease,background .4s;}
 .soins-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px;}
 .sbtn{padding:13px 6px;background:rgba(245,233,200,0.04);border:1px solid var(--border);
-  border-radius:var(--r);font-family:'Cinzel',serif;font-size:14px;font-weight:700;
+  border-radius:var(--r);font-family:'Cinzel',serif;font-size:16px;font-weight:700;
   cursor:pointer;transition:background .15s,border-color .2s,transform .1s;
   display:flex;align-items:center;justify-content:center;gap:5px;color:var(--parch);}
 .sbtn:active{transform:scale(.95);}
@@ -208,10 +209,10 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 /* Config */
 .cfg-row{display:flex;align-items:center;gap:10px;background:var(--surface);
   border:1px solid var(--border);border-radius:var(--r);padding:9px 12px;}
-.cfg-row label{flex:1;font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--parch);letter-spacing:.06em;}
+.cfg-row label{flex:1;font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--parch);letter-spacing:.06em;}
 .cfg-row input[type=number]{width:62px;padding:5px 6px;background:rgba(0,0,0,0.35);
   border:1px solid var(--border);border-radius:6px;color:var(--parch);
-  font-family:'Cinzel',serif;font-size:14px;font-weight:600;text-align:center;outline:none;
+  font-family:'Cinzel',serif;font-size:16px;font-weight:600;text-align:center;outline:none;
   transition:border-color .2s;-moz-appearance:textfield;}
 .cfg-row input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
 .cfg-row input[type=number]:focus{border-color:var(--gold);}
@@ -230,10 +231,10 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .mods-group{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
 .mod-cell{display:flex;flex-direction:column;align-items:center;gap:4px;
   background:rgba(245,233,200,0.03);border:1px solid var(--border);border-radius:6px;padding:8px 4px;}
-.mod-cell label{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--gold);letter-spacing:.08em;}
+.mod-cell label{font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--gold);letter-spacing:.08em;}
 .mod-cell input[type=number]{width:52px;padding:5px 4px;background:rgba(0,0,0,0.35);
   border:1px solid var(--border);border-radius:6px;color:var(--parch);
-  font-family:'Cinzel',serif;font-size:16px;font-weight:700;text-align:center;outline:none;
+  font-family:'Cinzel',serif;font-size:18px;font-weight:700;text-align:center;outline:none;
   transition:border-color .2s;-moz-appearance:textfield;}
 .mod-cell input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
 .mod-cell input[type=number]:focus{border-color:var(--gold);}
@@ -245,8 +246,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .arme-list{display:flex;flex-direction:column;gap:3px;}
 .arme-item{display:flex;align-items:center;gap:8px;padding:7px 10px;
   background:rgba(245,233,200,0.03);border:1px solid transparent;border-radius:6px;cursor:default;}
-.arme-item .ai-name{flex:1;font-size:13px;color:var(--parch);}
-.arme-item .ai-dm{font-family:'Cinzel',serif;font-size:11px;color:var(--gold);font-weight:600;min-width:28px;}
+.arme-item .ai-name{flex:1;font-size:15px;color:var(--parch);}
+.arme-item .ai-dm{font-family:'Cinzel',serif;font-size:13px;color:var(--gold);font-weight:600;min-width:28px;}
 .arme-item .ai-portee{font-size:11px;color:var(--muted);min-width:28px;}
 /* Checkboxes for main/off hand */
 .arme-checks{display:flex;gap:6px;align-items:center;}
@@ -380,7 +381,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
   transform:translateY(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);}
 .modal-bg.show .modal-sheet{transform:none;}
 .modal-handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px;}
-.modal-ttl{font-family:'Cinzel',serif;font-size:13px;color:var(--gold2);text-align:center;margin-bottom:14px;letter-spacing:.08em;}
+.modal-ttl{font-family:'Cinzel',serif;font-size:15px;color:var(--gold2);text-align:center;margin-bottom:14px;letter-spacing:.08em;}
 .char-list{display:flex;flex-direction:column;gap:3px;max-height:48vh;overflow-y:auto;padding:0 14px;}
 .ci{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:var(--r);
   border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s;}
@@ -390,8 +391,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
   display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;
   font-size:13px;font-weight:700;color:var(--gold2);flex-shrink:0;}
 .ci-info{flex:1;}
-.ci-info .cn{font-family:'Cinzel',serif;font-size:13px;color:var(--parch);font-weight:600;}
-.ci-info .cs{font-size:12px;color:var(--muted);}
+.ci-info .cn{font-family:'Cinzel',serif;font-size:15px;color:var(--parch);font-weight:600;}
+.ci-info .cs{font-size:14px;color:var(--muted);}
 .ci-chk{color:var(--gold2);font-size:17px;opacity:0;}
 .ci.sel .ci-chk{opacity:1;}
 .modal-new{margin:10px 14px 0;padding:13px;background:rgba(184,134,11,0.08);
@@ -402,7 +403,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 /* Toast */
 .toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(16px);
   background:rgba(44,26,10,0.97);border:1px solid var(--gold);border-radius:8px;
-  padding:8px 16px;font-family:'Cinzel',serif;font-size:11px;color:var(--gold2);
+  padding:8px 16px;font-family:'Cinzel',serif;font-size:13px;color:var(--gold2);
   letter-spacing:.06em;z-index:200;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
@@ -413,7 +414,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .jet-result-lbl{font-family:"Cinzel",serif;font-size:11px;color:var(--muted);letter-spacing:.12em;
   text-transform:uppercase;margin-bottom:6px;}
 .jet-result-calc{font-size:13px;color:var(--muted);margin-bottom:4px;}
-.jet-result-num{font-family:"IM Fell English",serif;font-size:72px;font-style:italic;
+.jet-result-num{font-family:"IM Fell English",serif;font-size:80px;font-style:italic;
   color:var(--parch);line-height:1;}
 .jet-result-num.crit{color:var(--gold2);}
 .jet-result-num.fail{color:var(--blood2);}
@@ -488,7 +489,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(135deg,rgba(184,134,11,0.1),rgba(26,18,8,0.6));
   border:1px solid var(--border);border-radius:var(--r);margin-bottom:4px;}
 .voie-pts-label{font-family:"Cinzel",serif;font-size:10px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;flex:1;}
-.voie-pts-num{font-family:"IM Fell English",serif;font-size:28px;font-style:italic;color:var(--gold2);line-height:1;}
+.voie-pts-num{font-family:"IM Fell English",serif;font-size:34px;font-style:italic;color:var(--gold2);line-height:1;}
 .voie-pts-num.zero{color:var(--blood2);}
 .voie-pts-total{font-size:14px;color:var(--muted);}
 .rang-row{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;
@@ -500,12 +501,66 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .rang-row.r-locked{opacity:.4;}
 .rang-row.r-active{cursor:pointer;}
 .rang-row.r-active:hover{background:rgba(192,57,43,0.1);border-color:var(--contact);}
-.rang-badge{font-family:"Cinzel",serif;font-size:10px;font-weight:700;color:var(--gold);
+.rang-badge{font-family:"Cinzel",serif;font-size:12px;font-weight:700;color:var(--gold);
   min-width:28px;flex-shrink:0;padding-top:2px;}
 .rang-cost{display:block;font-size:9px;color:var(--muted);font-weight:400;}
-.rang-text{flex:1;font-size:13px;color:var(--parch);line-height:1.35;}
+.rang-text{flex:1;font-size:15px;color:var(--parch);line-height:1.35;}
 .rang-row.r-active .rang-text{color:var(--gold2);}
 .rang-check{font-size:14px;color:var(--gold2);flex-shrink:0;}
+
+/* Sort wizard overlay */
+.sort-wizard-bg{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(26,18,8,0.88);backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .2s;}
+.sort-wizard-bg.show{opacity:1;pointer-events:all;}
+.sort-wizard-sheet{width:100%;max-width:480px;background:linear-gradient(180deg,#1a0a2e,#0d0818);
+  border:1px solid rgba(142,68,173,0.5);border-radius:18px 18px 0 0;
+  padding:18px 0 max(env(safe-area-inset-bottom),18px);
+  transform:translateY(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);
+  max-height:85vh;display:flex;flex-direction:column;}
+.sort-wizard-bg.show .sort-wizard-sheet{transform:none;}
+.sw-handle{width:38px;height:4px;background:rgba(142,68,173,0.4);border-radius:2px;margin:0 auto 12px;}
+.sw-title{font-family:'Cinzel',serif;font-size:14px;color:#b07fd4;text-align:center;
+  margin-bottom:4px;letter-spacing:.08em;}
+.sw-pm{font-size:13px;color:var(--muted);text-align:center;margin-bottom:14px;font-style:italic;}
+.sw-body{flex:1;overflow-y:auto;padding:0 14px;}
+.sw-sort-item{display:flex;align-items:center;gap:10px;padding:12px 14px;
+  border:1px solid rgba(142,68,173,0.3);border-radius:var(--r);margin-bottom:8px;cursor:pointer;
+  transition:background .15s,border-color .2s;}
+.sw-sort-item:hover{background:rgba(142,68,173,0.1);border-color:rgba(142,68,173,0.6);}
+.sw-sort-item.selected{background:rgba(142,68,173,0.15);border-color:#8e44ad;}
+.sw-sort-icon{font-size:22px;flex-shrink:0;}
+.sw-sort-info{flex:1;}
+.sw-sort-nom{font-family:'Cinzel',serif;font-size:13px;color:var(--parch);font-weight:600;}
+.sw-sort-details{font-size:12px;color:var(--muted);margin-top:2px;}
+.sw-sort-rang{font-family:'Cinzel',serif;font-size:11px;color:#b07fd4;font-weight:700;
+  background:rgba(142,68,173,0.15);border:1px solid rgba(142,68,173,0.4);
+  border-radius:4px;padding:2px 7px;flex-shrink:0;}
+.sw-pm-warning{background:rgba(139,26,26,0.15);border:1px solid rgba(192,57,43,0.5);
+  border-radius:var(--r);padding:10px 14px;margin-bottom:10px;
+  font-size:13px;color:var(--blood2);text-align:center;line-height:1.4;}
+.sw-actions{padding:10px 14px 0;display:flex;gap:8px;flex-direction:column;}
+.sw-btn{padding:14px;border:none;border-radius:var(--r);font-family:'Cinzel',serif;
+  font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer;
+  transition:opacity .15s,transform .1s;text-transform:uppercase;}
+.sw-btn:active{transform:scale(.97);}
+.sw-btn.primary{background:linear-gradient(135deg,#6a1a9a,#8e44ad);color:#f5e9c8;}
+.sw-btn.primary:hover{opacity:.9;}
+.sw-btn.secondary{background:rgba(142,68,173,0.15);border:1px solid rgba(142,68,173,0.5);color:#b07fd4;}
+.sw-btn.secondary:hover{background:rgba(142,68,173,0.28);}
+.sw-btn.cancel{background:rgba(100,60,30,0.25);border:1px solid var(--border);color:var(--muted);}
+/* Concentration choices */
+.conc-choice{display:flex;align-items:flex-start;gap:12px;padding:14px;
+  border:1px solid rgba(142,68,173,0.3);border-radius:var(--r);margin-bottom:8px;
+  cursor:pointer;transition:background .15s,border-color .2s;}
+.conc-choice:hover{background:rgba(142,68,173,0.1);border-color:#8e44ad;}
+.conc-icon{font-size:24px;flex-shrink:0;}
+.conc-title{font-family:'Cinzel',serif;font-size:13px;color:#b07fd4;font-weight:700;margin-bottom:3px;}
+.conc-desc{font-size:13px;color:var(--parch);}
+/* Rang badge in arme list */
+.ai-rang{font-family:'Cinzel',serif;font-size:10px;color:#b07fd4;
+  background:rgba(142,68,173,0.12);border:1px solid rgba(142,68,173,0.4);
+  border-radius:4px;padding:2px 5px;flex-shrink:0;}
 </style>
 </head>
 <body>
@@ -515,7 +570,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 <div class="screen active" id="screen-jet">
   <div class="hdr">
     <button class="avatar-btn" onclick="openModal()"><span id="ini-jet">M</span></button>
-    <div class="hdr-title">Jet de carac.</div>
+    <div class="hdr-title">Jet de caractéristiques</div>
   </div>
   <div class="body">
     <div class="stat-bar" id="sb-jet"></div>
@@ -548,7 +603,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 <div class="screen" id="screen-attaque">
   <div class="hdr">
     <button class="avatar-btn" onclick="openModal()"><span id="ini-atk">M</span></button>
-    <div class="hdr-title">J'attaque</div>
+    <div class="hdr-title">Jet d'attaques &amp; dégâts</div>
   </div>
   <div class="body">
     <div class="stat-bar" id="sb-atk"></div>
@@ -686,12 +741,36 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
           <span style="font-family:'Cinzel',serif;font-size:10px;color:var(--muted);">Portée :</span>
           <input class="inp-portee" type="text" id="new-arme-portee" placeholder="ex: 30m"/>
         </div>
+        <div class="form-row" id="new-arme-rang-row" style="display:none;">
+          <span style="font-family:'Cinzel',serif;font-size:10px;color:var(--muted);">Rang (PM) :</span>
+          <input type="number" id="new-arme-rang" value="1" min="1" max="5" style="width:52px;padding:5px 6px;background:rgba(0,0,0,0.35);border:1px solid var(--border);border-radius:6px;color:var(--parch);font-family:'Cinzel',serif;font-size:14px;text-align:center;outline:none;"/>
+        </div>
         <button class="add-btn" onclick="addCustomArme()">+ Ajouter cette arme</button>
       </div>
     </div>
     <button class="save-btn" onclick="saveConfig()">✦ Enregistrer ✦</button>
   </div>
   <nav class="nav" id="nav-cfg"></nav>
+</div>
+
+<!-- Sort wizard -->
+<div class="sort-wizard-bg" id="sort-wizard-bg" onclick="closeSortWizard()">
+  <div class="sort-wizard-sheet" onclick="event.stopPropagation()">
+    <div class="sw-handle"></div>
+    <div class="sw-title">✨ Choisir un sort</div>
+    <div class="sw-pm" id="sw-pm-info"></div>
+    <div class="sw-body" id="sw-body"></div>
+    <div class="sw-actions" id="sw-actions"></div>
+  </div>
+</div>
+
+<!-- Concentration popup -->
+<div class="popup-bg" id="conc-popup" style="z-index:80;" onclick="closeConcPopup()">
+  <div class="popup-card" onclick="event.stopPropagation()" style="max-width:320px;width:92%;">
+    <div class="popup-lbl" style="margin-bottom:14px;">🧘 Concentration</div>
+    <div id="conc-choices"></div>
+    <button class="popup-back" style="margin-top:10px;" onclick="closeConcPopup()">Annuler</button>
+  </div>
 </div>
 
 <!-- Level-up popup -->
@@ -751,7 +830,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 <div class="toast" id="toast"></div>
 
 <script>
-const VOIES_DATA = {
+var VOIES_DATA = {
   'peuple-elfe':        [{id:'pe01', nom:'Voie du peuple elfe',      rangs:['Grâce elfique (+5 CHA/discrétion)','Essence magique (+2 DEF/résistance magie)','Maîtrise des armes elfiques','Empathie elfique (localiser ses proches)','Immortalité (+2 CON, soins augmentés)']}],
   'peuple-nain':        [{id:'pn01', nom:'Voie du peuple nain',      rangs:['Résistance (+5 CON)','Solide comme un roc (RD 1)','Maîtrise des armes runiques','Résistance à la magie (1d4 vs rang sort)','Ténacité naine (PR auto à 0 PV, +2 SAG)']}],
   'peuple-humain':      [{id:'ph01', nom:'Voie du peuple humain',    rangs:['Adaptable (+5 après un échec)','Loup parmi les loups (+1 DM vs humanoïde)','Enseignement exotique','Versatile (Capacité rang 1 ou 2 autre profil)','Dépassement (+2 une Carac.)']}],
@@ -823,14 +902,14 @@ const VOIES_DATA = {
   'prestige-pm05': [{id:'pm05',nom:'Glace',                    rangs:['Verglas (Zone chute au sol 10m)','Cœur (Réduction DM Froid/Électricité)','Cône froid (2d6 à 4d6 DM, cible ralentie)','Présence (+4 DEF, immunité froid)','Tempête (5d6+INT zone 10m, ralenti)']}],
 };
 
-const PEUPLE_CULTURES = {
+var PEUPLE_CULTURES = {
   'peuple-elfe':        ['culture-elfe-bleu','culture-sylvain','culture-elfe-blanc','culture-elfe-noir'],
   'peuple-nain':        ['culture-forge','culture-talion','culture-temple','culture-bouclier','culture-errants'],
   'peuple-humain':      ['culture-nordique','culture-mitan','culture-australe','culture-orientale'],
   'peuple-peauxvertes': ['culture-ogre','culture-orc','culture-gobelin'],
 };
 
-const VOIES_OPTIONS = {
+var VOIES_OPTIONS = {
   peuple: [
     {val:'',          lbl:'— Choisir un peuple —'},
     {val:'peuple-elfe',        lbl:'Elfe'},
@@ -1125,46 +1204,61 @@ function grid(id,isDef){
 
 function renderAtkBtns(){
   const ch=c();
+  const hasMain=ch.armes.contact.main>=0;
   const hasOff=ch.armes.contact.off>=0;
+  const hasDist=ch.armes.distance.main>=0;
+  const hasMag=(ch.armes.magique.mains||[]).length>0;
   const mc=getModContact(ch),md=getModDistance(ch),mm=getModMagique(ch);
   const ARMES=getArmes();
-  const armeContact=ARMES.contact[ch.armes.contact.main]||ARMES.contact[0];
-  const armeOff=hasOff?(ARMES.contact[ch.armes.contact.off]||ARMES.contact[0]):null;
-  const armeDist=ARMES.distance[ch.armes.distance.main]||ARMES.distance[0];
-  const armeMag=ARMES.magique[ch.armes.magique.main]||ARMES.magique[0];
 
   const wrap=document.getElementById('atk-btns-wrap');
-  wrap.className='atk-btns '+(hasOff?'two-contact':'one-contact');
+  // Count visible buttons for grid layout
+  const nb=(hasMain?1:0)+(hasOff?1:0)+(hasDist?1:0)+(hasMag?1:0);
+  wrap.className='atk-btns';
+  wrap.style.gridTemplateColumns=`repeat(${Math.max(nb,1)},1fr)`;
 
-  wrap.innerHTML=
-    `<div class="atk-btn contact" id="btn-contact-main" onclick="rollAttaque('contact','main')">
+  let html='';
+  if(hasMain){
+    html+=`<div class="atk-btn contact" id="btn-contact-main" onclick="rollAttaque('contact','main')">
       <div class="flash-overlay"></div>
       <div class="atk-icon">⚔</div>
       <div class="atk-lbl">Contact${hasOff?' (Main)':''}</div>
       <div class="atk-mod">${sign(mc)}</div>
       <div class="atk-res" id="res-contact-main">—</div>
-    </div>`+
-    (hasOff?`<div class="atk-btn contact off" id="btn-contact-off" onclick="rollAttaque('contact','off')">
+    </div>`;
+  }
+  if(hasOff){
+    html+=`<div class="atk-btn contact off" id="btn-contact-off" onclick="rollAttaque('contact','off')">
       <div class="flash-overlay"></div>
       <div class="atk-icon">🗡</div>
       <div class="atk-lbl">Contact (Sec)</div>
       <div class="atk-mod">${sign(mc)}</div>
       <div class="atk-res" id="res-contact-off">—</div>
-    </div>`:'')
-    +`<div class="atk-btn distance" id="btn-distance" onclick="rollAttaque('distance','main')">
+    </div>`;
+  }
+  if(hasDist){
+    html+=`<div class="atk-btn distance" id="btn-distance" onclick="rollAttaque('distance','main')">
       <div class="flash-overlay"></div>
       <div class="atk-icon">🏹</div>
       <div class="atk-lbl">Distance</div>
       <div class="atk-mod">${sign(md)}</div>
       <div class="atk-res" id="res-distance">—</div>
-    </div>
-    <div class="atk-btn magique" id="btn-magique" onclick="rollAttaque('magique','main')">
+    </div>`;
+  }
+  if(hasMag){
+    const nbSorts=(ch.armes.magique.mains||[]).length;
+    html+=`<div class="atk-btn magique" id="btn-magique" onclick="openSortWizard()">
       <div class="flash-overlay"></div>
       <div class="atk-icon">✨</div>
-      <div class="atk-lbl">Magique</div>
+      <div class="atk-lbl">Magie</div>
       <div class="atk-mod">${sign(mm)}</div>
-      <div class="atk-res" id="res-magique">—</div>
+      <div class="atk-res" id="res-magique">${nbSorts} sort${nbSorts>1?'s':''}</div>
     </div>`;
+  }
+  if(!html){
+    html='<p style="color:var(--muted);font-style:italic;font-size:14px;text-align:center;padding:16px 0;grid-column:1/-1;">Équipez des armes dans Config pour attaquer.</p>';
+  }
+  wrap.innerHTML=html;
 }
 
 function cfgList(){
@@ -1184,8 +1278,12 @@ function cfgList(){
          <option${ch.famille==='Mystique'?' selected':''}>Mystique</option>
        </select></div>
      <div class="cfg-row"><label>Niveau</label><input type="number" id="ci-niveau" value="${ch.niveau||1}"/></div>
-     <div class="cfg-row"><label>Pdv max</label><input type="number" id="ci-pdvMax" value="${ch.pdvMax}"/></div>
-     <div class="cfg-row"><label>Pdv actuels</label><input type="number" id="ci-pdvCur" value="${ch.pdvCur}"/></div>
+     <div class="cfg-row"><label>Pdv</label>
+       <div style="display:flex;align-items:center;gap:6px;">
+         <input type="number" id="ci-pdvCur" value="${ch.pdvCur}" style="width:60px;" title="Actuels"/>
+         <span style="color:var(--muted);font-size:16px;">/</span>
+         <input type="number" id="ci-pdvMax" value="${ch.pdvMax}" style="width:60px;" title="Max"/>
+       </div></div>
      <div class="cfg-row"><label>Initiative</label><input type="number" id="ci-init" value="${ch.init}"/></div>`;
 }
 
@@ -1204,22 +1302,26 @@ function armesConfig(){
   const html=['contact','distance','magique'].map(type=>{
     const icons={contact:'⚔',distance:'🏹',magique:'✨'};
     const isContact=type==='contact';
+    const isMag=type==='magique';
     const list=ARMES[type].map((a,i)=>{
       const isCustom=i>=ARMES_BASE[type].length;
-      const isMain=ch.armes[type].main===i;
+      const isMain=isMag ? (ch.armes.magique.mains||[]).includes(i) : ch.armes[type].main===i;
       const isOff=isContact&&ch.armes.contact.off===i;
+      const rangBadge=isMag&&a.rang?`<div class="ai-rang">R${a.rang} PM</div>`:'';
+      const porteeBadge=a.portee?`<div class="ai-portee">${a.portee}</div>`:'<div class="ai-portee"></div>';
       return`<div class="arme-item${isCustom?' custom':''}">
         <div class="ai-name">${a.nom}</div>
         <div class="ai-dm">${a.dm}</div>
-        ${a.portee?`<div class="ai-portee">${a.portee}</div>`:'<div class="ai-portee"></div>'}
+        ${porteeBadge}
+        ${rangBadge}
         <div class="arme-checks">
-          <button class="arme-check-btn${isMain?' active-main':''}" onclick="equipArme('${type}',${i},'main')">${isMain?'✓ Prin':'Prin'}</button>
+          <button class="arme-check-btn${isMain?' active-main':''}" onclick="equipArme('${type}',${i},'main')">${isMain?'✓':'Éq.'}</button>
           ${isContact?`<button class="arme-check-btn${isOff?' active-off':''}" onclick="equipArme('contact',${i},'off')">${isOff?'✓ Sec':'Sec'}</button>`:''}
         </div>
         ${isCustom?`<span class="ai-del" onclick="deleteCustomArme('${type}',${i-ARMES_BASE[type].length})" title="Supprimer">✕</span>`:''}
       </div>`;
     }).join('');
-    return`<div><div class="arme-cat-title">${icons[type]} ${type.charAt(0).toUpperCase()+type.slice(1)}</div>
+    return`<div><div class="arme-cat-title">${icons[type]} ${type.charAt(0).toUpperCase()+type.slice(1)}${isMag?' (multi-sélection)':''}</div>
       <div class="arme-list">${list}</div></div>`;
   }).join('');
   document.getElementById('armes-cfg').innerHTML=html;
@@ -1227,22 +1329,37 @@ function armesConfig(){
 
 function equipArme(type,idx,slot){
   const ch=c();
+  if(type==='magique'&&slot==='main'){
+    // Multi-select pour magique
+    const mains=ch.armes.magique.mains||[];
+    const pos=mains.indexOf(idx);
+    if(pos>=0) mains.splice(pos,1);
+    else mains.push(idx);
+    ch.armes.magique.mains=mains;
+    saveState();render();
+    const ARMES=getArmes();
+    toast((pos>=0?'Retiré : ':'Équipé : ')+ARMES.magique[idx].nom);
+    return;
+  }
   if(slot==='main'){
-    ch.armes[type].main=idx;
+    if(ch.armes[type].main===idx) ch.armes[type].main=-1;
+    else ch.armes[type].main=idx;
   } else {
-    // slot==='off' (contact only) — toggle
     ch.armes.contact.off = ch.armes.contact.off===idx ? -1 : idx;
   }
   saveState();render();
   const ARMES=getArmes();
-  toast((slot==='main'?'Main principale':'Main secondaire')+' : '+ARMES[type][idx].nom);
+  toast((slot==='main'?'Principal':'Secondaire')+' : '+ARMES[type][idx].nom);
 }
 
 // ══ ADD CUSTOM ARME ══
 function togglePorteeRow(){
   const type=document.getElementById('new-arme-type')?.value;
   const row=document.getElementById('new-arme-portee-row');
-  if(row) row.style.display=(type==='distance')?'flex':'none';
+  if(row) row.style.display=(type==='distance'||type==='magique')?'flex':'none';
+  // Show/hide rang row for magique
+  const rangRow=document.getElementById('new-arme-rang-row');
+  if(rangRow) rangRow.style.display=(type==='magique')?'flex':'none';
 }
 document.getElementById('new-arme-type').addEventListener('change',togglePorteeRow);
 
@@ -1253,9 +1370,11 @@ function addCustomArme(){
   const nb=parseInt(document.getElementById('new-arme-nb').value)||1;
   const faces=document.getElementById('new-arme-faces').value;
   const mod=document.getElementById('new-arme-mod').value;
-  const portee=type==='distance'?document.getElementById('new-arme-portee').value.trim():'';
+  const portee=(type==='distance'||type==='magique')?document.getElementById('new-arme-portee').value.trim():'';
+  const rang=type==='magique'?parseInt(document.getElementById('new-arme-rang')?.value)||1:0;
   const arme={nom,dm:`${nb}d${faces}`,mod};
   if(portee) arme.portee=portee;
+  if(rang) arme.rang=rang;
   S.customArmes[type].push(arme);
   saveState();render();
   document.getElementById('new-arme-nom').value='';
@@ -1414,6 +1533,212 @@ function rollAttaque(type,slot){
      <div class="degats-arme">${degDetail}${modTxt}</div>
      <div class="degats-val${isCrit?' crit':''}">${finalDeg}</div>
      <div class="degats-detail">${isCrit?'(doublé) ':''} dégâts</div>${critTxt}`;
+}
+
+
+// ══ SORT WIZARD ══
+let swSelectedSort = null; // index dans ARMES.magique des sorts équipés
+
+function openSortWizard(){
+  const ch=c();
+  const ARMES=getArmes();
+  const mains=ch.armes.magique.mains||[];
+  swSelectedSort=null;
+
+  const pmMax=getPM(ch);
+  const pmCur=getPMCur(ch);
+
+  // Build sort list
+  let bodyHTML='';
+  if(pmCur<pmMax){
+    // Warning PM bas
+    bodyHTML+=`<div class="sw-pm-warning">⚠ ${pmCur}/${pmMax} PM disponibles</div>`;
+  }
+  bodyHTML+=mains.map((idx,si)=>{
+    const a=ARMES.magique[idx];
+    if(!a) return '';
+    const rang=a.rang||1;
+    const canCast=pmCur>=rang;
+    return`<div class="sw-sort-item${!canCast?' r-locked':''}" onclick="selectSort(${si})" id="sw-sort-${si}">
+      <div class="sw-sort-icon">✨</div>
+      <div class="sw-sort-info">
+        <div class="sw-sort-nom">${a.nom}</div>
+        <div class="sw-sort-details">${a.dm} · ${a.portee||'—'} · mod ${a.mod!=='-'?a.mod:'—'}</div>
+      </div>
+      <div class="sw-sort-rang">${rang} PM</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('sw-body').innerHTML=bodyHTML;
+  document.getElementById('sw-pm-info').textContent=pmCur+'/'+pmMax+' PM';
+  document.getElementById('sw-actions').innerHTML=`
+    <div id="sw-sort-btns" style="display:none;flex-direction:column;gap:8px;">
+      <button class="sw-btn primary" id="sw-btn-lancer" onclick="lancerSort()">Lancer le sort ⚡</button>
+      <button class="sw-btn secondary" id="sw-btn-conc" onclick="ouvrirConcentration()">Concentration 🧘</button>
+    </div>
+    <button class="sw-btn cancel" onclick="closeSortWizard()">Annuler</button>`;
+  document.getElementById('sort-wizard-bg').classList.add('show');
+}
+
+function selectSort(si){
+  const ch=c();
+  const ARMES=getArmes();
+  const mains=ch.armes.magique.mains||[];
+  const a=ARMES.magique[mains[si]];
+  if(!a) return;
+  const rang=a.rang||1;
+  const pmCur=getPMCur(ch);
+
+  // Deselect all, select this
+  document.querySelectorAll('.sw-sort-item').forEach(el=>el.classList.remove('selected'));
+  const el=document.getElementById('sw-sort-'+si);
+  if(el) el.classList.add('selected');
+  swSelectedSort=si;
+
+  const canCast=pmCur>=rang;
+  // Afficher les boutons
+  const btnsDiv=document.getElementById('sw-sort-btns');
+  if(btnsDiv) btnsDiv.style.display='flex';
+  const btnL=document.getElementById('sw-btn-lancer');
+  if(btnL) btnL.style.background=canCast?'':' rgba(139,26,26,0.4)';
+}
+
+function closeSortWizard(){
+  document.getElementById('sort-wizard-bg').classList.remove('show');
+  swSelectedSort=null;
+}
+
+function getSortArme(){
+  const ch=c();
+  const ARMES=getArmes();
+  const mains=ch.armes.magique.mains||[];
+  if(swSelectedSort===null) return null;
+  return ARMES.magique[mains[swSelectedSort]]||null;
+}
+
+function consommerPM(ch, arme, reduction){
+  const rang=arme.rang||1;
+  const cout=Math.max(0, rang-reduction);
+  const pmCur=getPMCur(ch);
+  const pmMax=getPM(ch);
+  if(pmCur>=cout){
+    setPMCur(ch, pmCur-cout);
+    return {ok:true, cout, bruture:0};
+  } else {
+    // Brulure magique
+    const manque=cout-pmCur;
+    const bruture=ch.famille==='Mystique'?manque:manque*2;
+    setPMCur(ch, 0);
+    ch.pdvCur=Math.max(0, ch.pdvCur-bruture);
+    return {ok:true, cout, bruture, manque};
+  }
+}
+
+function lancerSort(concMod){
+  const ch=c();
+  const arme=getSortArme();
+  if(!arme) return;
+  const mod=concMod||{reduction:0,dmMult:false,porteeX2:false};
+
+  const {cout,bruture,manque}=consommerPM(ch, arme, mod.reduction||0);
+
+  // Dé d'attaque D20
+  const modVal=getModMagique(ch);
+  const die=Math.floor(Math.random()*20)+1;
+  const tot=die+modVal;
+  const isCrit=die===20;
+  const isEchec=die===1;
+
+  // Dégâts
+  let dmStr=arme.dm;
+  if(mod.dmMult) dmStr=upgradeDe(dmStr);
+  const{total:rawDeg,detail:degDetail}=lancerDe(dmStr);
+  const degMod=arme.mod!=='-'?(ch.mods[arme.mod]||0):0;
+  const finalDeg=isCrit?(rawDeg+degMod)*2:rawDeg+degMod;
+
+  // Portée
+  let portee=arme.portee||'—';
+  if(mod.porteeX2&&arme.portee){
+    const m=arme.portee.match(/(\d+)/);
+    if(m) portee=(parseInt(m[1])*2)+'m';
+  }
+
+  closeSortWizard();
+  saveState();render();
+
+  // Afficher résultat dans zone dégâts
+  const zone=document.getElementById('degats-zone');
+  zone.className='degats-zone active-magique';
+  const brutureTxt=bruture>0?
+    `<div class="sw-pm-warning" style="margin-top:8px;font-size:12px;">
+      🔥 Brûlure magique — ${manque} PM manquants → -${bruture} Pdv${ch.famille!=='Mystique'?' (×2 hors Mystiques)':''}
+    </div>`:'';
+  const critTxt=isCrit?`<div style="color:var(--gold2);font-family:Cinzel,serif;font-size:12px;margin-top:4px;">✦ CRITIQUE — dégâts doublés ✦</div>`:'';
+  const concTxt=mod.label?`<div style="color:#b07fd4;font-size:12px;margin-bottom:4px;font-style:italic;">🧘 ${mod.label}</div>`:'';
+  zone.innerHTML=isEchec?
+    `${concTxt}<div class="degats-label">${arme.nom} · Jet : ${tot}</div>
+     <div class="degats-val" style="color:var(--blood2);font-size:36px;">Raté</div>
+     <div style="color:var(--blood2);font-size:12px;">✕ Échec critique · ${cout} PM consommés</div>${brutureTxt}`:
+    `${concTxt}<div class="degats-label">${arme.nom} · Portée ${portee} · Jet : ${tot}</div>
+     <div class="degats-arme">${degDetail}${degMod!==0?` + ${arme.mod}(${degMod>=0?'+':''}${degMod})`:''}</div>
+     <div class="degats-val${isCrit?' crit':''}">${finalDeg}</div>
+     <div class="degats-detail">${cout} PM · ${isCrit?'(doublé) ':''} dégâts</div>
+     ${brutureTxt}${critTxt}`;
+}
+
+function upgradeDe(dmStr){
+  // D4→D6→D8→D10→D12→D20
+  const seq=[4,6,8,10,12,20];
+  return dmStr.replace(/d(\d+)/g,(_,f)=>{
+    const i=seq.indexOf(parseInt(f));
+    return 'd'+(i>=0&&i<seq.length-1?seq[i+1]:parseInt(f));
+  });
+}
+
+// ── Concentration ─────────────────────────────────────
+function ouvrirConcentration(){
+  const arme=getSortArme();
+  if(!arme) return;
+  const rang=arme.rang||1;
+
+  // Fermer le wizard d'abord pour que le popup soit visible
+  document.getElementById('sort-wizard-bg').classList.remove('show');
+
+  document.getElementById('conc-choices').innerHTML=`
+    <div class="conc-choice" onclick="choisirConcentration('econome')">
+      <div class="conc-icon">💧</div>
+      <div><div class="conc-title">Magie Économe</div>
+        <div class="conc-desc">Le sort coûte 2 PM de moins (min 0).</div></div>
+    </div>
+    <div class="conc-choice" onclick="choisirConcentration('etendue')">
+      <div class="conc-icon">🌐</div>
+      <div><div class="conc-title">Magie Étendue</div>
+        <div class="conc-desc">Portée doublée${arme.portee?' ('+arme.portee+' → '+doublPortee(arme.portee)+')':''}.</div></div>
+    </div>
+    <div class="conc-choice" onclick="choisirConcentration('puissante')">
+      <div class="conc-icon">💥</div>
+      <div><div class="conc-title">Magie Puissante</div>
+        <div class="conc-desc">Dés augmentés d'une catégorie (${arme.dm} → ${upgradeDe(arme.dm)}).</div></div>
+    </div>`;
+  document.getElementById('conc-popup').classList.add('show');
+}
+
+function doublPortee(portee){
+  if(!portee) return '—';
+  const m=portee.match(/(\d+)/);
+  return m?(parseInt(m[1])*2)+'m':portee;
+}
+
+function closeConcPopup(){ document.getElementById('conc-popup').classList.remove('show'); }
+
+function choisirConcentration(type){
+  closeConcPopup();
+  const mods={
+    econome:   {reduction:2, label:'Magie Économe (−2 PM)'},
+    etendue:   {porteeX2:true, label:'Magie Étendue (portée ×2)'},
+    puissante: {dmMult:true, label:'Magie Puissante (dés +1 cat.)'},
+  };
+  lancerSort(mods[type]);
 }
 
 // ══ PDV ══
@@ -1651,10 +1976,10 @@ const ARMES_BASE = {
     {nom:'Dague lancée',dm:'1d4',mod:'-',portee:'5m'},
   ],
   magique:[
-    {nom:'Sort de base',dm:'1d6',mod:'INT'},
-    {nom:'Sort moyen',dm:'1d8',mod:'INT'},
-    {nom:'Sort puissant',dm:'2d6',mod:'INT'},
-    {nom:'Sort dévastateur',dm:'3d6',mod:'INT'},
+    {nom:'Sort de base',dm:'1d6',mod:'INT',rang:1,portee:'20m'},
+    {nom:'Sort moyen',dm:'1d8',mod:'INT',rang:2,portee:'30m'},
+    {nom:'Sort puissant',dm:'2d6',mod:'INT',rang:3,portee:'40m'},
+    {nom:'Sort dévastateur',dm:'3d6',mod:'INT',rang:4,portee:'50m'},
   ]
 };
 
@@ -1686,8 +2011,9 @@ function mkChar(name,mods,pdvMax,init,niveau,famille,armes){
   return{name,niveau:niveau||1,famille:famille||'Aventurier',
     pdvMax:pdvMax||37,pdvCur:pdvMax||37,init:init||5,
     mods:m,
-    chaBase: m.CHA||0, // CHA de base, non affecté par les dépenses de PC
-    armes:armes||{contact:{main:0,off:-1},distance:{main:0},magique:{main:0}}
+    chaBase: m.CHA||0,
+    pmCur: null, // null = plein (calculé dynamiquement)
+    armes:armes||{contact:{main:-1,off:-1},distance:{main:-1},magique:{mains:[]}}
   };
 }
 
@@ -1720,6 +2046,14 @@ function loadState(){
         };
       }
       if(ch.armes.contact.off===undefined) ch.armes.contact.off=-1;
+      if(ch.armes.contact.main===undefined) ch.armes.contact.main=-1;
+      if(ch.armes.distance.main===undefined) ch.armes.distance.main=-1;
+      // Migrate magique: old {main:N} → new {mains:[N]} (multi-select)
+      if(ch.armes.magique.mains===undefined){
+        const oldMain=ch.armes.magique.main;
+        ch.armes.magique={mains: oldMain>=0?[oldMain]:[]};
+      }
+      if(ch.pmCur===undefined) ch.pmCur=null;
       // Migration : stocker le chaBase si absent
       if(ch.chaBase===undefined) ch.chaBase = ch.mods.CHA||0;
       // Migration : voies
@@ -1764,6 +2098,8 @@ function getModMagique(ch){
   return base+(ch.famille==='Mystique'?2:0);
 }
 function getPM(ch){return(ch.niveau||1)+(ch.mods.SAG||0)+(ch.famille==='Mystique'?(ch.niveau||1):0);}
+function getPMCur(ch){ return ch.pmCur!==null&&ch.pmCur!==undefined ? ch.pmCur : getPM(ch); }
+function setPMCur(ch,val){ ch.pmCur=Math.max(0,Math.min(getPM(ch),val)); }
 function getPC(ch){return 2+(ch.mods.CHA||0)+(ch.famille==='Aventurier'?2:0);}
 function sign(n){return n>=0?'+'+n:''+n;}
 
@@ -1782,7 +2118,7 @@ function renderStatBar(id, ch, subtitle){
       </div>
       <div class="badge"><div class="bval">${ch.init}</div><div class="blbl">Init</div></div>
       <div class="badge" onclick="promptNiveauUp()" style="cursor:pointer;border-color:rgba(184,134,11,0.6);" title="Monter de niveau"><div class="bval">${ch.niveau}</div><div class="blbl">Niv ▲</div></div>
-      <div class="badge blue"><div class="bval">${getPM(ch)}</div><div class="blbl">PM</div></div>
+      <div class="badge blue"><div class="bval">${getPMCur(ch)}/${getPM(ch)}</div><div class="blbl">PM</div></div>
       <div class="badge purple"><div class="bval">${getPC(ch)}</div><div class="blbl">PC</div></div>
     </div>`;
 }
