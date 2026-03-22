@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#1a1208"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Grimoire"/>
+<link rel="manifest" href="manifest.json"/>
+<title>Grimoire — Compagnon JDR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --parch:#f5e9c8;--ink:#2c1a0a;--ink2:#3a2010;
+  --blood:#8b1a1a;--blood2:#c0392b;--gold:#b8860b;--gold2:#d4a017;
+  --muted:#7a5c30;--bg:#1a1208;--surface:rgba(245,233,200,0.05);
+  --border:rgba(184,134,11,0.3);--r:8px;
+  --contact:#c0392b;--distance:#2980b9;--magique:#8e44ad;
+}
+html,body{height:100%;background:var(--bg);overflow:hidden;font-family:'Crimson Text',serif;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(184,134,11,0.07),transparent 70%),
+             radial-gradient(ellipse 40% 30% at 80% 80%,rgba(139,26,26,0.08),transparent 60%);}
+#app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;}
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden;animation:fadeIn .22s ease both;}
+.screen.active{display:flex;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* Header */
+.hdr{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),10px) 14px 10px;
+  background:linear-gradient(180deg,#1a1208,rgba(26,18,8,0.92));
+  border-bottom:1px solid var(--border);flex-shrink:0;}
+.hdr-title{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--gold2);letter-spacing:.07em;text-transform:uppercase;}
+.avatar-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);background:var(--ink2);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:border-color .2s,transform .15s;}
+.avatar-btn:hover{border-color:var(--gold2);transform:scale(1.05);}
+.avatar-btn span{font-family:'Cinzel',serif;font-weight:700;color:var(--gold2);font-size:13px;}
+
+/* ── Stat bar (replaces stat-band) – visible on all screens ── */
+.stat-bar{
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;
+  background:linear-gradient(135deg,rgba(139,26,26,0.14),rgba(26,18,8,0.75));
+  border:1px solid rgba(139,26,26,0.35);border-radius:var(--r);padding:10px 12px;
+  flex-shrink:0;
+}
+.sb-left{display:flex;flex-direction:column;gap:2px;}
+.sb-name{font-family:'Cinzel',serif;font-size:17px;font-weight:700;color:var(--parch);line-height:1;}
+.sb-sub{font-size:11px;color:var(--muted);font-style:italic;}
+.sb-right{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
+
+/* PDV block – prominent */
+.pdv-block{
+  display:flex;flex-direction:column;align-items:center;
+  background:rgba(139,26,26,0.18);border:1px solid rgba(192,57,43,0.4);
+  border-radius:6px;padding:4px 10px;min-width:72px;
+}
+.pdv-block .pdv-num{
+  font-family:'IM Fell English',serif;font-size:22px;font-style:italic;
+  color:var(--blood2);line-height:1;white-space:nowrap;
+}
+.pdv-block .pdv-lbl{font-size:9px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+
+/* Small badges */
+.badge{background:rgba(184,134,11,0.1);border:1px solid var(--border);
+  border-radius:6px;padding:3px 7px;text-align:center;flex-shrink:0;}
+.badge .bval{font-family:'Cinzel',serif;font-size:13px;color:var(--gold2);}
+.badge .blbl{font-size:9px;color:var(--muted);}
+.badge.blue .bval{color:#5b9bd5;}
+.badge.purple .bval{color:#b07fd4;}
+.badge.green .bval{color:#5ab55a;}
+
+/* Body */
+.body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px;}
+.body::-webkit-scrollbar{width:3px;}
+.body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* Nav */
+.nav{display:flex;border-top:1px solid var(--border);
+  background:linear-gradient(0deg,#1a1208,rgba(26,18,8,0.95));
+  padding-bottom:max(env(safe-area-inset-bottom),6px);flex-shrink:0;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;
+  background:none;border:none;cursor:pointer;color:var(--muted);
+  font-family:'Cinzel',serif;font-size:8px;letter-spacing:.04em;text-transform:uppercase;
+  transition:color .2s;position:relative;}
+.nav-btn.active{color:var(--gold2);}
+.nav-btn.active::after{content:'';position:absolute;top:0;left:15%;right:15%;height:2px;
+  background:var(--gold2);border-radius:0 0 2px 2px;}
+.nav-icon{font-size:17px;line-height:1;}
+
+/* Panel */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;}
+.panel-title{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--gold);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;}
+.panel-title::before,.panel-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* Carac grid */
+.carac-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.cbox{background:rgba(245,233,200,0.04);border:1px solid var(--border);border-radius:var(--r);
+  padding:10px 4px;text-align:center;cursor:pointer;
+  transition:background .15s,border-color .2s,transform .1s;position:relative;overflow:hidden;}
+.cbox:hover{background:rgba(184,134,11,0.08);border-color:var(--gold);}
+.cbox:active{transform:scale(.95);}
+.cbox.rolling{animation:shake .28s ease;}
+@keyframes shake{0%,100%{transform:none;}30%{transform:rotate(-3deg);}70%{transform:rotate(3deg);}}
+.cbox .cname{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--gold);letter-spacing:.1em;}
+.cbox .cmod{font-size:11px;color:var(--muted);margin:1px 0 3px;}
+.cbox .cres{font-family:'IM Fell English',serif;font-size:24px;font-style:italic;color:var(--parch);line-height:1;min-height:28px;}
+.flash-overlay{position:absolute;inset:0;background:rgba(184,134,11,0.25);border-radius:inherit;opacity:0;pointer-events:none;}
+.cbox.flashing .flash-overlay{animation:fla .3s ease;}
+@keyframes fla{0%{opacity:1;}100%{opacity:0;}}
+
+/* Attaque buttons */
+.atk-btns{display:grid;gap:8px;margin-bottom:4px;}
+.atk-btns.one-contact{grid-template-columns:repeat(3,1fr);}
+.atk-btns.two-contact{grid-template-columns:1fr 1fr 1fr 1fr;} /* contact-main | contact-off | distance | magique */
+.atk-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;
+  border:2px solid;border-radius:var(--r);cursor:pointer;
+  transition:opacity .15s,transform .1s,box-shadow .2s;position:relative;overflow:hidden;}
+.atk-btn:active{transform:scale(.95);}
+.atk-btn.rolling{animation:shake .28s ease;}
+.atk-btn .atk-icon{font-size:20px;line-height:1;}
+.atk-btn .atk-lbl{font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center;}
+.atk-btn .atk-mod{font-size:11px;margin-top:1px;}
+.atk-btn .atk-res{font-family:'IM Fell English',serif;font-size:26px;font-style:italic;line-height:1;min-height:29px;}
+.atk-btn.contact{border-color:var(--contact);background:rgba(192,57,43,0.08);color:var(--contact);}
+.atk-btn.contact:hover{background:rgba(192,57,43,0.16);box-shadow:0 0 14px rgba(192,57,43,0.3);}
+.atk-btn.contact.off{border-style:dashed;opacity:.85;}
+.atk-btn.distance{border-color:var(--distance);background:rgba(41,128,185,0.08);color:var(--distance);}
+.atk-btn.distance:hover{background:rgba(41,128,185,0.16);box-shadow:0 0 14px rgba(41,128,185,0.3);}
+.atk-btn.magique{border-color:var(--magique);background:rgba(142,68,173,0.08);color:var(--magique);}
+.atk-btn.magique:hover{background:rgba(142,68,173,0.16);box-shadow:0 0 14px rgba(142,68,173,0.3);}
+.atk-btn .flash-overlay{background:rgba(255,255,255,0.15);}
+
+/* Dégâts zone */
+.degats-zone{background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:var(--r);
+  padding:12px;min-height:66px;text-align:center;transition:border-color .3s;}
+.degats-zone.active-contact{border-color:var(--contact);}
+.degats-zone.active-distance{border-color:var(--distance);}
+.degats-zone.active-magique{border-color:var(--magique);}
+.degats-label{font-family:'Cinzel',serif;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.degats-arme{font-size:13px;color:var(--parch);font-style:italic;margin-bottom:4px;}
+.degats-val{font-family:'IM Fell English',serif;font-size:50px;font-style:italic;color:var(--parch);line-height:1;}
+.degats-val.crit{color:var(--gold2);}
+.degats-detail{font-size:12px;color:var(--muted);margin-top:3px;}
+
+/* Result popup */
+.popup-bg{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  background:rgba(26,18,8,0.82);backdrop-filter:blur(5px);
+  opacity:0;pointer-events:none;transition:opacity .2s;}
+.popup-bg.show{opacity:1;pointer-events:all;}
+.popup-card{background:linear-gradient(135deg,#2c1a0a,#1a1208);border:2px solid var(--gold);
+  border-radius:16px;padding:26px 32px;text-align:center;min-width:200px;
+  animation:popIn .22s cubic-bezier(.22,1,.36,1) both;}
+@keyframes popIn{from{transform:scale(.82);opacity:0;}to{transform:none;opacity:1;}}
+.popup-lbl{font-family:'Cinzel',serif;font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+.popup-calc{font-size:13px;color:var(--muted);margin:8px 0 4px;}
+.popup-num{font-family:'IM Fell English',serif;font-size:72px;font-style:italic;color:var(--parch);line-height:1;}
+.popup-num.crit{color:var(--gold2);}
+.popup-num.fail{color:var(--blood2);}
+.popup-sub{font-size:12px;color:var(--muted);margin-top:4px;font-style:italic;min-height:16px;}
+.popup-back{margin-top:18px;padding:10px 28px;background:var(--gold);border:none;border-radius:6px;
+  font-family:'Cinzel',serif;font-size:12px;font-weight:700;letter-spacing:.08em;
+  color:var(--ink);cursor:pointer;transition:background .15s;}
+.popup-back:hover{background:var(--gold2);}
+
+/* HP section (soins screen) */
+.pdv-hero{text-align:center;padding:12px 0 8px;}
+.pdv-hero .cur{font-family:'IM Fell English',serif;font-size:72px;font-style:italic;color:var(--blood2);line-height:1;}
+.pdv-hero .sep{font-size:36px;color:var(--muted);margin:0 6px;}
+.pdv-hero .mx{font-size:36px;color:var(--muted);}
+.hp-wrap{background:rgba(0,0,0,0.35);border-radius:4px;height:8px;overflow:hidden;margin:6px 0 4px;}
+.hp-fill{height:100%;border-radius:4px;transition:width .4s ease,background .4s;}
+.soins-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px;}
+.sbtn{padding:13px 6px;background:rgba(245,233,200,0.04);border:1px solid var(--border);
+  border-radius:var(--r);font-family:'Cinzel',serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:background .15s,border-color .2s,transform .1s;
+  display:flex;align-items:center;justify-content:center;gap:5px;color:var(--parch);}
+.sbtn:active{transform:scale(.95);}
+.sbtn.m{color:var(--blood2);}
+.sbtn.m:hover{background:rgba(139,26,26,0.15);border-color:var(--blood2);}
+.sbtn.p{color:#5ab55a;}
+.sbtn.p:hover{background:rgba(74,158,74,0.12);border-color:#5ab55a;}
+
+/* Butin */
+.monnaie-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.monnaie-col{display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:rgba(245,233,200,0.04);border:1px solid var(--border);border-radius:var(--r);padding:12px 6px;}
+.monnaie-icon{font-size:20px;line-height:1;}
+.monnaie-lbl{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.monnaie-input{width:100%;padding:7px 4px;background:rgba(0,0,0,0.35);
+  border:1px solid var(--border);border-radius:6px;color:var(--parch);
+  font-family:'IM Fell English',serif;font-size:24px;font-style:italic;
+  text-align:center;outline:none;transition:border-color .2s;-moz-appearance:textfield;}
+.monnaie-input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.monnaie-input:focus{border-color:var(--gold);}
+.tresors-input{width:100%;min-height:150px;padding:12px;
+  background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:var(--r);
+  color:var(--parch);font-family:'Crimson Text',serif;font-size:15px;line-height:1.6;
+  outline:none;resize:vertical;transition:border-color .2s;}
+.tresors-input:focus{border-color:var(--gold);}
+.tresors-input::placeholder{color:var(--muted);font-style:italic;}
+
+/* Config */
+.cfg-row{display:flex;align-items:center;gap:10px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--r);padding:9px 12px;}
+.cfg-row label{flex:1;font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--parch);letter-spacing:.06em;}
+.cfg-row input[type=number]{width:62px;padding:5px 6px;background:rgba(0,0,0,0.35);
+  border:1px solid var(--border);border-radius:6px;color:var(--parch);
+  font-family:'Cinzel',serif;font-size:14px;font-weight:600;text-align:center;outline:none;
+  transition:border-color .2s;-moz-appearance:textfield;}
+.cfg-row input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+.cfg-row input[type=number]:focus{border-color:var(--gold);}
+.cfg-select{padding:5px 7px;background:rgba(0,0,0,0.35);border:1px solid var(--border);
+  border-radius:6px;color:var(--parch);font-family:'Cinzel',serif;font-size:11px;font-weight:600;
+  outline:none;transition:border-color .2s;cursor:pointer;}
+.cfg-select:focus{border-color:var(--gold);}
+.save-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;border-radius:var(--r);font-family:'Cinzel',serif;font-size:12px;font-weight:700;
+  letter-spacing:.1em;color:var(--ink);cursor:pointer;text-transform:uppercase;
+  transition:opacity .2s,transform .1s;margin-top:4px;}
+.save-btn:hover{opacity:.9;}
+.save-btn:active{transform:scale(.98);}
+
+/* Mods group (config) */
+.mods-group{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.mod-cell{display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:rgba(245,233,200,0.03);border:1px solid var(--border);border-radius:6px;padding:8px 4px;}
+.mod-cell label{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--gold);letter-spacing:.08em;}
+.mod-cell input[type=number]{width:52px;padding:5px 4px;background:rgba(0,0,0,0.35);
+  border:1px solid var(--border);border-radius:6px;color:var(--parch);
+  font-family:'Cinzel',serif;font-size:16px;font-weight:700;text-align:center;outline:none;
+  transition:border-color .2s;-moz-appearance:textfield;}
+.mod-cell input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+.mod-cell input[type=number]:focus{border-color:var(--gold);}
+
+/* Armes config */
+.arme-cat-title{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--gold);
+  letter-spacing:.1em;text-transform:uppercase;margin:10px 0 6px;padding-bottom:4px;
+  border-bottom:1px solid var(--border);}
+.arme-list{display:flex;flex-direction:column;gap:3px;}
+.arme-item{display:flex;align-items:center;gap:8px;padding:7px 10px;
+  background:rgba(245,233,200,0.03);border:1px solid transparent;border-radius:6px;cursor:default;}
+.arme-item .ai-name{flex:1;font-size:13px;color:var(--parch);}
+.arme-item .ai-dm{font-family:'Cinzel',serif;font-size:11px;color:var(--gold);font-weight:600;min-width:28px;}
+.arme-item .ai-portee{font-size:11px;color:var(--muted);min-width:28px;}
+/* Checkboxes for main/off hand */
+.arme-checks{display:flex;gap:6px;align-items:center;}
+.arme-check-btn{display:flex;align-items:center;gap:3px;cursor:pointer;
+  font-family:'Cinzel',serif;font-size:9px;color:var(--muted);letter-spacing:.04em;
+  padding:3px 6px;border:1px solid var(--border);border-radius:4px;
+  background:none;transition:background .15s,border-color .15s,color .15s;}
+.arme-check-btn:hover{border-color:var(--gold);}
+.arme-check-btn.active-main{background:rgba(192,57,43,0.15);border-color:var(--contact);color:var(--contact);}
+.arme-check-btn.active-off{background:rgba(184,134,11,0.15);border-color:var(--gold);color:var(--gold2);}
+.arme-item.custom .ai-del{cursor:pointer;color:var(--muted);font-size:14px;transition:color .15s;padding:0 2px;}
+.arme-item.custom .ai-del:hover{color:var(--blood2);}
+
+/* Add custom weapon form */
+.add-arme-form{background:rgba(245,233,200,0.04);border:1px dashed rgba(184,134,11,0.35);
+  border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px;}
+.add-arme-form .form-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.add-arme-form input,.add-arme-form select{
+  padding:6px 8px;background:rgba(0,0,0,0.35);border:1px solid var(--border);border-radius:6px;
+  color:var(--parch);font-family:'Crimson Text',serif;font-size:13px;outline:none;transition:border-color .2s;}
+.add-arme-form input:focus,.add-arme-form select:focus{border-color:var(--gold);}
+.add-arme-form input.inp-nom{flex:1;min-width:80px;}
+.add-arme-form input.inp-dm{width:56px;}
+.add-arme-form input.inp-portee{width:52px;}
+.add-arme-form select{font-family:'Cinzel',serif;font-size:11px;}
+.add-btn{padding:8px 16px;background:rgba(184,134,11,0.15);border:1px solid var(--gold);
+  border-radius:6px;color:var(--gold2);font-family:'Cinzel',serif;font-size:11px;font-weight:700;
+  letter-spacing:.08em;cursor:pointer;transition:background .15s;text-transform:uppercase;}
+.add-btn:hover{background:rgba(184,134,11,0.28);}
+
+/* ── Voies ─────────────────────────────────────── */
+.voies-pts-bar{
+  background:linear-gradient(135deg,rgba(184,134,11,0.12),rgba(26,18,8,0.6));
+  border:1px solid var(--border);border-radius:var(--r);
+  padding:12px 14px;display:flex;flex-direction:column;gap:3px;flex-shrink:0;
+}
+.voies-pts-label{font-family:'Cinzel',serif;font-size:10px;font-weight:600;
+  color:var(--gold);letter-spacing:.1em;text-transform:uppercase;}
+.voies-pts-val{display:flex;align-items:baseline;gap:2px;}
+.voies-pts-rest{font-family:'IM Fell English',serif;font-size:36px;font-style:italic;
+  color:var(--gold2);line-height:1;}
+.voies-pts-rest.zero{color:var(--blood2);}
+.voies-pts-sep{font-size:20px;color:var(--muted);}
+.voies-pts-total{font-size:20px;color:var(--muted);}
+.voies-pts-sub{font-size:11px;color:var(--muted);font-style:italic;}
+
+.voie-slot{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+}
+.voie-slot.locked{opacity:.5;padding:12px;}
+.voie-slot-locked-msg{font-size:12px;color:var(--muted);font-style:italic;margin-top:4px;}
+.voie-slot-label{font-family:'Cinzel',serif;font-size:10px;font-weight:600;
+  color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.voie-slot.empty{padding:12px;}
+.voie-slot-choose{font-size:14px;color:var(--muted);cursor:pointer;padding:8px 10px;
+  border:1px dashed rgba(184,134,11,0.35);border-radius:6px;text-align:center;
+  transition:background .15s,border-color .2s;}
+.voie-slot-choose:hover{background:rgba(184,134,11,0.07);border-color:var(--gold);}
+
+.voie-slot.filled .voie-slot-header{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  padding:12px 12px 8px;border-bottom:1px solid var(--border);}
+.voie-slot-nom{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--parch);}
+.voie-change-btn{font-family:'Cinzel',serif;font-size:10px;color:var(--muted);
+  background:none;border:1px solid var(--border);border-radius:4px;
+  padding:3px 8px;cursor:pointer;white-space:nowrap;letter-spacing:.05em;transition:color .15s,border-color .15s;}
+.voie-change-btn:hover{color:var(--gold);border-color:var(--gold);}
+
+.rangs-grid{display:flex;flex-direction:column;gap:4px;padding:8px;}
+.rang-box{
+  display:flex;align-items:flex-start;gap:8px;padding:8px 10px;
+  border:1px solid var(--border);border-radius:6px;cursor:pointer;
+  transition:background .15s,border-color .2s;position:relative;
+}
+.rang-box.rang-active{
+  background:rgba(184,134,11,0.1);border-color:var(--gold);}
+.rang-box.rang-buyable{
+  background:rgba(90,181,90,0.05);border-color:rgba(90,181,90,0.4);cursor:pointer;}
+.rang-box.rang-buyable:hover{background:rgba(90,181,90,0.12);}
+.rang-box.rang-locked{opacity:.45;cursor:default;}
+.rang-box.rang-active:hover{background:rgba(192,57,43,0.1);border-color:var(--contact);}
+.rang-num{font-family:'Cinzel',serif;font-size:11px;font-weight:700;
+  color:var(--gold);min-width:32px;flex-shrink:0;}
+.rang-cout{font-size:9px;color:var(--muted);display:block;font-weight:400;letter-spacing:.04em;}
+.rang-desc{font-size:13px;color:var(--parch);flex:1;line-height:1.35;}
+.rang-check{color:var(--gold2);font-size:14px;flex-shrink:0;}
+.rang-drop-hint{position:absolute;right:8px;bottom:4px;font-size:9px;
+  color:var(--blood2);font-style:italic;letter-spacing:.03em;}
+.rang-box.rang-active .rang-desc{color:var(--gold2);}
+
+/* Voie selector overlay */
+.voie-selector-overlay{
+  position:fixed;inset:0;z-index:110;background:rgba(26,18,8,0.9);backdrop-filter:blur(6px);
+  display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.voie-selector-overlay.show{opacity:1;pointer-events:all;}
+.vsel-header{
+  display:flex;align-items:center;gap:12px;padding:max(env(safe-area-inset-top),12px) 14px 10px;
+  background:linear-gradient(180deg,#1a1208,rgba(26,18,8,0.9));
+  border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.vsel-title{flex:1;font-family:'Cinzel',serif;font-size:14px;font-weight:600;
+  color:var(--gold2);letter-spacing:.07em;}
+.vsel-close{background:none;border:1px solid var(--border);border-radius:6px;
+  color:var(--muted);font-family:'Cinzel',serif;font-size:11px;padding:5px 10px;
+  cursor:pointer;transition:border-color .15s,color .15s;}
+.vsel-close:hover{border-color:var(--gold);color:var(--gold);}
+.vsel-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px;}
+.vsel-section-title{font-family:'Cinzel',serif;font-size:10px;font-weight:700;
+  color:var(--gold);letter-spacing:.12em;text-transform:uppercase;
+  padding:10px 0 4px;border-bottom:1px solid var(--border);margin-top:6px;}
+.vsel-section-title:first-child{margin-top:0;}
+.vsel-item{padding:10px 12px;border:1px solid transparent;border-radius:6px;
+  cursor:pointer;transition:background .15s,border-color .15s;}
+.vsel-item:hover{background:rgba(184,134,11,0.07);border-color:var(--border);}
+.vsel-item.vsel-active{background:rgba(184,134,11,0.12);border-color:var(--gold);}
+.vsel-item.vsel-used{opacity:.4;cursor:default;}
+.vsel-nom{font-family:'Cinzel',serif;font-size:13px;color:var(--parch);font-weight:600;}
+.vsel-voie{font-size:12px;color:var(--muted);margin-top:2px;font-style:italic;}
+.vsel-used-badge{font-size:10px;color:var(--muted);font-style:italic;margin-top:2px;}
+
+/* Avatar modal */
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(26,18,8,0.88);backdrop-filter:blur(6px);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-bg.show{opacity:1;pointer-events:all;}
+.modal-sheet{width:100%;max-width:480px;background:linear-gradient(180deg,#2c1a0a,#1a1208);
+  border:1px solid var(--border);border-radius:18px 18px 0 0;
+  padding:18px 0 max(env(safe-area-inset-bottom),18px);
+  transform:translateY(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);}
+.modal-bg.show .modal-sheet{transform:none;}
+.modal-handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px;}
+.modal-ttl{font-family:'Cinzel',serif;font-size:13px;color:var(--gold2);text-align:center;margin-bottom:14px;letter-spacing:.08em;}
+.char-list{display:flex;flex-direction:column;gap:3px;max-height:48vh;overflow-y:auto;padding:0 14px;}
+.ci{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:var(--r);
+  border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s;}
+.ci:hover{background:rgba(184,134,11,0.07);border-color:var(--border);}
+.ci.sel{background:rgba(184,134,11,0.12);border-color:var(--gold);}
+.ci-av{width:34px;height:34px;border-radius:50%;background:var(--ink2);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;
+  font-size:13px;font-weight:700;color:var(--gold2);flex-shrink:0;}
+.ci-info{flex:1;}
+.ci-info .cn{font-family:'Cinzel',serif;font-size:13px;color:var(--parch);font-weight:600;}
+.ci-info .cs{font-size:12px;color:var(--muted);}
+.ci-chk{color:var(--gold2);font-size:17px;opacity:0;}
+.ci.sel .ci-chk{opacity:1;}
+.modal-new{margin:10px 14px 0;padding:13px;background:rgba(184,134,11,0.08);
+  border:1px dashed rgba(184,134,11,0.4);border-radius:var(--r);color:var(--gold);
+  font-family:'Cinzel',serif;font-size:12px;letter-spacing:.07em;text-align:center;cursor:pointer;transition:background .15s;}
+.modal-new:hover{background:rgba(184,134,11,0.16);}
+
+/* Toast */
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:rgba(44,26,10,0.97);border:1px solid var(--gold);border-radius:8px;
+  padding:8px 16px;font-family:'Cinzel',serif;font-size:11px;color:var(--gold2);
+  letter-spacing:.06em;z-index:200;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Jet result inline */
+.jet-result-zone{background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;animation:fadeIn .2s ease both;}
+.jet-result-inner{padding:16px;text-align:center;}
+.jet-result-lbl{font-family:"Cinzel",serif;font-size:11px;color:var(--muted);letter-spacing:.12em;
+  text-transform:uppercase;margin-bottom:6px;}
+.jet-result-calc{font-size:13px;color:var(--muted);margin-bottom:4px;}
+.jet-result-num{font-family:"IM Fell English",serif;font-size:72px;font-style:italic;
+  color:var(--parch);line-height:1;}
+.jet-result-num.crit{color:var(--gold2);}
+.jet-result-num.fail{color:var(--blood2);}
+.jet-result-sub{font-size:12px;font-style:italic;color:var(--muted);margin-top:4px;min-height:16px;}
+/* Chance box */
+.chance-box{border-top:1px solid var(--border);padding:14px;background:rgba(184,134,11,0.04);}
+.chance-title{font-family:"Cinzel",serif;font-size:11px;font-weight:600;color:var(--gold);
+  letter-spacing:.1em;text-transform:uppercase;text-align:center;margin-bottom:4px;}
+.chance-pc{font-size:12px;color:var(--muted);text-align:center;margin-bottom:10px;font-style:italic;}
+.chance-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.chance-btn{padding:11px 8px;border:none;border-radius:var(--r);cursor:pointer;
+  font-family:"Cinzel",serif;font-size:12px;font-weight:700;letter-spacing:.06em;
+  transition:opacity .15s,transform .1s;}
+.chance-btn:active{transform:scale(.96);}
+.chance-btn.reroll{background:rgba(192,57,43,0.18);border:1px solid var(--contact);color:var(--contact);}
+.chance-btn.reroll:hover{background:rgba(192,57,43,0.3);}
+.chance-btn.plus10{background:rgba(184,134,11,0.18);border:1px solid var(--gold);color:var(--gold2);}
+.chance-btn.plus10:hover{background:rgba(184,134,11,0.32);}
+.chance-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+
+/* Level-up summary */
+.lu-rows{display:flex;flex-direction:column;gap:8px;text-align:left;margin-bottom:4px;}
+.lu-row{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;
+  background:rgba(245,233,200,0.05);border:1px solid var(--border);border-radius:var(--r);}
+.lu-row .lu-icon{font-size:18px;flex-shrink:0;line-height:1.2;}
+.lu-row .lu-text{flex:1;}
+.lu-row .lu-label{font-family:"Cinzel",serif;font-size:10px;font-weight:600;color:var(--gold);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;}
+.lu-row .lu-val{font-size:14px;color:var(--parch);}
+.lu-row .lu-val .arrow{color:var(--muted);margin:0 4px;}
+.lu-row .lu-val .new-val{color:var(--gold2);font-family:"Cinzel",serif;font-weight:700;}
+.lu-row.highlight{border-color:var(--gold);background:rgba(184,134,11,0.08);}
+
+/* Agonie */
+.agonie-bg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  background:rgba(10,2,2,0.92);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.agonie-bg.show{opacity:1;pointer-events:all;}
+.agonie-card{background:linear-gradient(160deg,#1a0505,#0a0202);border:2px solid var(--blood);
+  border-radius:18px;padding:26px 22px;text-align:center;max-width:300px;width:90%;
+  animation:popIn .25s cubic-bezier(.22,1,.36,1) both;}
+.agonie-title{font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--blood2);
+  letter-spacing:.15em;text-transform:uppercase;margin-bottom:14px;}
+.agonie-die-btn{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#3a0808,#1a0505);
+  border:2px solid var(--blood);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:34px;margin:0 auto 14px;transition:transform .15s,box-shadow .2s;box-shadow:0 0 20px rgba(139,26,26,0.3);}
+.agonie-die-btn:hover{transform:scale(1.06);box-shadow:0 0 32px rgba(192,57,43,0.5);}
+.agonie-die-result{font-family:'IM Fell English',serif;font-size:60px;font-style:italic;color:var(--parch);line-height:1;min-height:64px;margin-bottom:4px;}
+.agonie-die-result.mort{color:var(--blood2);}
+.agonie-die-result.vie{color:#5ab55a;}
+.agonie-sub{font-size:12px;color:var(--muted);font-style:italic;margin-bottom:14px;min-height:16px;}
+.cases-row{display:flex;gap:8px;justify-content:center;margin-bottom:6px;}
+.case-dot{width:24px;height:24px;border-radius:50%;border:2px solid;transition:background .2s,box-shadow .2s;}
+.case-dot.mort-dot{border-color:var(--blood2);}
+.case-dot.mort-dot.filled{background:var(--blood2);box-shadow:0 0 8px rgba(192,57,43,0.6);}
+.case-dot.vie-dot{border-color:#5ab55a;}
+.case-dot.vie-dot.filled{background:#5ab55a;box-shadow:0 0 8px rgba(90,181,90,0.6);}
+.cases-lbl{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+.agonie-verdict{font-family:'Cinzel',serif;font-size:17px;font-weight:700;letter-spacing:.08em;margin-bottom:14px;min-height:24px;}
+.agonie-verdict.mort{color:var(--blood2);}
+.agonie-verdict.vie{color:#5ab55a;}
+.agonie-back{padding:9px 26px;background:var(--gold);border:none;border-radius:6px;
+  font-family:'Cinzel',serif;font-size:12px;font-weight:700;letter-spacing:.08em;
+  color:var(--ink);cursor:pointer;transition:background .15s;display:none;}
+.agonie-back:hover{background:var(--gold2);}
+
+/* ── Voies ── */
+.voie-section{margin-bottom:4px;}
+.voie-section-name{font-family:"Cinzel",serif;font-size:12px;font-weight:700;
+  color:var(--parch);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.voie-section-nom{font-style:italic;font-size:11px;color:var(--gold);font-family:"Crimson Text",serif;font-weight:400;}
+.voie-pts-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;
+  background:linear-gradient(135deg,rgba(184,134,11,0.1),rgba(26,18,8,0.6));
+  border:1px solid var(--border);border-radius:var(--r);margin-bottom:4px;}
+.voie-pts-label{font-family:"Cinzel",serif;font-size:10px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;flex:1;}
+.voie-pts-num{font-family:"IM Fell English",serif;font-size:28px;font-style:italic;color:var(--gold2);line-height:1;}
+.voie-pts-num.zero{color:var(--blood2);}
+.voie-pts-total{font-size:14px;color:var(--muted);}
+.rang-row{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;
+  border:1px solid var(--border);border-radius:6px;margin-bottom:4px;
+  transition:background .15s,border-color .2s;}
+.rang-row.r-active{background:rgba(184,134,11,0.1);border-color:var(--gold);}
+.rang-row.r-buyable{background:rgba(90,181,90,0.05);border-color:rgba(90,181,90,0.35);cursor:pointer;}
+.rang-row.r-buyable:hover{background:rgba(90,181,90,0.12);}
+.rang-row.r-locked{opacity:.4;}
+.rang-row.r-active{cursor:pointer;}
+.rang-row.r-active:hover{background:rgba(192,57,43,0.1);border-color:var(--contact);}
+.rang-badge{font-family:"Cinzel",serif;font-size:10px;font-weight:700;color:var(--gold);
+  min-width:28px;flex-shrink:0;padding-top:2px;}
+.rang-cost{display:block;font-size:9px;color:var(--muted);font-weight:400;}
+.rang-text{flex:1;font-size:13px;color:var(--parch);line-height:1.35;}
+.rang-row.r-active .rang-text{color:var(--gold2);}
+.rang-check{font-size:14px;color:var(--gold2);flex-shrink:0;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ SCREEN: JET ══ -->
+<div class="screen active" id="screen-jet">
+  <div class="hdr">
+    <button class="avatar-btn" onclick="openModal()"><span id="ini-jet">M</span></button>
+    <div class="hdr-title">Jet de carac.</div>
+  </div>
+  <div class="body">
+    <div class="stat-bar" id="sb-jet"></div>
+    <div class="panel">
+      <div class="panel-title">✦ Caractéristiques ✦</div>
+      <div class="carac-grid" id="g-jet"></div>
+    </div>
+    <!-- Résultat inline -->
+    <div class="jet-result-zone" id="jet-result-zone" style="display:none;">
+      <div class="jet-result-inner">
+        <div class="jet-result-lbl" id="jet-r-lbl"></div>
+        <div class="jet-result-calc" id="jet-r-calc"></div>
+        <div class="jet-result-num" id="jet-r-num"></div>
+        <div class="jet-result-sub" id="jet-r-sub"></div>
+      </div>
+      <div class="chance-box" id="chance-box" style="display:none;">
+        <div class="chance-title">✦ Utiliser sa chance ?</div>
+        <div class="chance-pc" id="chance-pc-display"></div>
+        <div class="chance-btns">
+          <button class="chance-btn reroll" onclick="useChance('reroll')">🎲 Relancer</button>
+          <button class="chance-btn plus10" onclick="useChance('plus10')">+10 au résultat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav" id="nav-jet"></nav>
+</div>
+
+<!-- ══ SCREEN: ATTAQUE ══ -->
+<div class="screen" id="screen-attaque">
+  <div class="hdr">
+    <button class="avatar-btn" onclick="openModal()"><span id="ini-atk">M</span></button>
+    <div class="hdr-title">J'attaque</div>
+  </div>
+  <div class="body">
+    <div class="stat-bar" id="sb-atk"></div>
+    <div class="panel">
+      <div class="panel-title">⚔ Jets d'attaque ⚔</div>
+      <div class="atk-btns one-contact" id="atk-btns-wrap"><!-- rendered by JS --></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">💥 Calcul des dégâts 💥</div>
+      <div class="degats-zone" id="degats-zone"><div class="degats-label">Lance un dé d'attaque pour calculer</div></div>
+    </div>
+  </div>
+  <nav class="nav" id="nav-atk"></nav>
+</div>
+
+<!-- ══ SCREEN: SOINS ══ -->
+<div class="screen" id="screen-soins">
+  <div class="hdr">
+    <button class="avatar-btn" onclick="openModal()"><span id="ini-soi">M</span></button>
+    <div class="hdr-title">Blessures &amp; Soins</div>
+  </div>
+  <div class="body">
+    <div class="stat-bar" id="sb-soi"></div>
+    <div class="panel">
+      <div class="panel-title">❤ Points de vie ❤</div>
+      <div class="pdv-hero"><span class="cur" id="pdv-cur"></span><span class="sep">/</span><span class="mx" id="pdv-max"></span></div>
+      <div class="hp-wrap"><div class="hp-fill" id="hp-fill"></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">⚕ Modifier les Pdv ⚕</div>
+      <div class="soins-grid">
+        <button class="sbtn m" onclick="pdv(-1)">− 1</button>
+        <button class="sbtn p" onclick="pdv(+1)">+ 1</button>
+        <button class="sbtn m" onclick="pdv(-5)">− 5</button>
+        <button class="sbtn p" onclick="pdv(+5)">+ 5</button>
+        <button class="sbtn m" onclick="pdv(-10)">− 10</button>
+        <button class="sbtn p" onclick="pdv(+10)">+ 10</button>
+      </div>
+    </div>
+  </div>
+  <nav class="nav" id="nav-soi"></nav>
+</div>
+
+<!-- ══ SCREEN: BUTIN ══ -->
+<div class="screen" id="screen-butin">
+  <div class="hdr">
+    <button class="avatar-btn" onclick="openModal()"><span id="ini-but">M</span></button>
+    <div class="hdr-title">Butin</div>
+  </div>
+  <div class="body">
+    <div class="stat-bar" id="sb-but"></div>
+    <div class="panel">
+      <div class="panel-title">💰 Monnaie 💰</div>
+      <div class="monnaie-grid">
+        <div class="monnaie-col"><div class="monnaie-icon" style="color:#d4a017;">⬟</div><div class="monnaie-lbl">Or</div><input class="monnaie-input" type="number" id="butin-or" value="0" min="0"/></div>
+        <div class="monnaie-col"><div class="monnaie-icon" style="color:#aab8c2;">⬟</div><div class="monnaie-lbl">Argent</div><input class="monnaie-input" type="number" id="butin-argent" value="0" min="0"/></div>
+        <div class="monnaie-col"><div class="monnaie-icon" style="color:#b87333;">⬟</div><div class="monnaie-lbl">Cuivre</div><input class="monnaie-input" type="number" id="butin-cuivre" value="0" min="0"/></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">📦 Trésors &amp; objets 📦</div>
+      <textarea class="tresors-input" id="butin-tresors" placeholder="Épée +1, anneau de protection..."></textarea>
+    </div>
+  </div>
+  <nav class="nav" id="nav-but"></nav>
+</div>
+
+<!-- ══ SCREEN: VOIES ══ -->
+<div class="screen" id="screen-voies">
+  <div class="hdr">
+    <button class="avatar-btn" onclick="openModal()"><span id="ini-voi">M</span></button>
+    <div class="hdr-title">Voies</div>
+  </div>
+  <div class="body">
+    <div class="stat-bar" id="sb-voi"></div>
+    <div id="voies-content">
+      <p style="color:var(--muted);font-style:italic;text-align:center;font-size:14px;padding:20px 0;">
+        Choisissez vos voies dans l'onglet Config.
+      </p>
+    </div>
+  </div>
+  <nav class="nav" id="nav-voi"></nav>
+</div>
+
+
+<!-- ══ SCREEN: CONFIG ══ -->
+<div class="screen" id="screen-config">
+  <div class="hdr"><div class="hdr-title">Configuration</div></div>
+  <div class="body">
+    <div class="stat-bar" id="sb-cfg"></div>
+    <div class="panel">
+      <div class="panel-title">📖 Voies 📖</div>
+      <div style="display:flex;flex-direction:column;gap:7px;" id="voies-dropdowns"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">📜 Identité & Stats 📜</div>
+      <div style="display:flex;flex-direction:column;gap:7px;" id="cfg-list"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">🎯 Modificateurs 🎯</div>
+      <div class="mods-group" id="mods-group"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">⚔ Armes équipées ⚔</div>
+      <div id="armes-cfg"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">➕ Ajouter une arme ➕</div>
+      <div class="add-arme-form" id="add-arme-form">
+        <div class="form-row">
+          <input class="inp-nom" type="text" id="new-arme-nom" placeholder="Nom de l'arme"/>
+          <select id="new-arme-type" class="cfg-select">
+            <option value="contact">⚔ Contact</option>
+            <option value="distance">🏹 Distance</option>
+            <option value="magique">✨ Magique</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <span style="font-family:'Cinzel',serif;font-size:10px;color:var(--muted);">Dégâts :</span>
+          <input class="inp-dm" type="number" id="new-arme-nb" value="1" min="1" max="9" style="width:46px;text-align:center;"/>
+          <span style="color:var(--muted);font-size:14px;">d</span>
+          <select id="new-arme-faces" class="cfg-select">
+            <option>4</option><option>6</option><option selected>8</option>
+            <option>10</option><option>12</option><option>20</option>
+          </select>
+          <span style="font-family:'Cinzel',serif;font-size:10px;color:var(--muted);margin-left:4px;">Mod :</span>
+          <select id="new-arme-mod" class="cfg-select">
+            <option value="-">—</option>
+            <option value="FOR">FOR</option><option value="DEX">DEX</option>
+            <option value="CON">CON</option><option value="INT">INT</option>
+            <option value="SAG">SAG</option><option value="CHA">CHA</option>
+          </select>
+        </div>
+        <div class="form-row" id="new-arme-portee-row">
+          <span style="font-family:'Cinzel',serif;font-size:10px;color:var(--muted);">Portée :</span>
+          <input class="inp-portee" type="text" id="new-arme-portee" placeholder="ex: 30m"/>
+        </div>
+        <button class="add-btn" onclick="addCustomArme()">+ Ajouter cette arme</button>
+      </div>
+    </div>
+    <button class="save-btn" onclick="saveConfig()">✦ Enregistrer ✦</button>
+  </div>
+  <nav class="nav" id="nav-cfg"></nav>
+</div>
+
+<!-- Level-up popup -->
+<div class="popup-bg" id="levelup-bg" onclick="closeLevelUp()">
+  <div class="popup-card levelup-card" onclick="event.stopPropagation()" style="max-width:320px;width:90%;">
+    <div class="popup-lbl" style="margin-bottom:12px;">⬆ Montée en niveau</div>
+    <div id="lu-confirm" style="display:block;">
+      <p style="font-family:'Crimson Text',serif;font-size:16px;color:var(--parch);margin-bottom:18px;font-style:italic;">
+        Voulez-vous passer au niveau <span id="lu-next-niv" style="font-family:'Cinzel',serif;color:var(--gold2);font-weight:700;"></span> ?
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="popup-back" style="margin-top:0;background:rgba(184,134,11,0.15);border:1px solid var(--gold);color:var(--gold2);" onclick="confirmLevelUp()">Oui</button>
+        <button class="popup-back" style="margin-top:0;background:rgba(100,60,30,0.3);border:1px solid var(--border);color:var(--muted);" onclick="closeLevelUp()">Non</button>
+      </div>
+    </div>
+    <div id="lu-summary" style="display:none;">
+      <div class="lu-rows" id="lu-rows"></div>
+      <button class="save-btn" style="margin-top:14px;" onclick="acceptLevelUp()">✦ Accepter la montée en niveau ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- Agonie -->
+<div class="agonie-bg" id="agonie-bg">
+  <div class="agonie-card">
+    <div class="agonie-title">⚰ Jets de mort ⚰</div>
+    <div class="agonie-die-btn" id="agonie-btn" onclick="rollAgonie()">🎲</div>
+    <div class="agonie-die-result" id="agonie-result"></div>
+    <div class="agonie-sub" id="agonie-sub">Lance le dé...</div>
+    <div style="margin-bottom:5px"><div class="cases-row" id="cases-mort"></div><div class="cases-lbl">Mort</div></div>
+    <div style="margin-bottom:14px"><div class="cases-row" id="cases-vie"></div><div class="cases-lbl">Stabilisé</div></div>
+    <div class="agonie-verdict" id="agonie-verdict"></div>
+    <button class="agonie-back" id="agonie-back" onclick="closeAgonie()">Continuer</button>
+  </div>
+</div>
+
+<!-- Result popup -->
+<div class="popup-bg" id="popup" onclick="closePopup()">
+  <div class="popup-card" onclick="event.stopPropagation()">
+    <div class="popup-lbl" id="pop-lbl"></div>
+    <div class="popup-calc" id="pop-calc"></div>
+    <div class="popup-num" id="pop-num"></div>
+    <div class="popup-sub" id="pop-sub"></div>
+    <button class="popup-back" onclick="closePopup()">Retour</button>
+  </div>
+</div>
+
+<!-- Avatar modal -->
+<div class="modal-bg" id="modal" onclick="closeModal()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-ttl">✦ Choisir un personnage ✦</div>
+    <div class="char-list" id="char-list"></div>
+    <div class="modal-new" onclick="newChar()">+ Créer un nouveau personnage</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const VOIES_DATA = {
+  'peuple-elfe':        [{id:'pe01', nom:'Voie du peuple elfe',      rangs:['Grâce elfique (+5 CHA/discrétion)','Essence magique (+2 DEF/résistance magie)','Maîtrise des armes elfiques','Empathie elfique (localiser ses proches)','Immortalité (+2 CON, soins augmentés)']}],
+  'peuple-nain':        [{id:'pn01', nom:'Voie du peuple nain',      rangs:['Résistance (+5 CON)','Solide comme un roc (RD 1)','Maîtrise des armes runiques','Résistance à la magie (1d4 vs rang sort)','Ténacité naine (PR auto à 0 PV, +2 SAG)']}],
+  'peuple-humain':      [{id:'ph01', nom:'Voie du peuple humain',    rangs:['Adaptable (+5 après un échec)','Loup parmi les loups (+1 DM vs humanoïde)','Enseignement exotique','Versatile (Capacité rang 1 ou 2 autre profil)','Dépassement (+2 une Carac.)']}],
+  'peuple-peauxvertes': [{id:'ppv01',nom:'Voie des Peaux vertes',    rangs:["Pour l'honneur (+5 interactions entre eux)",'Frappe déloyale (manœuvre après échec)','Maîtrise des armes sauvages','Croyances païennes (Tatouage +5 tests une Carac.)','Héros tribal (PC pour annuler critique)']}],
+  'culture-elfe-bleu':  [{id:'ceb01',nom:'Voie des Elfes bleus',     rangs:['Équilibre parfait (+5 équilibre)','Natif d\'Elsémur (Capacité caste)','Imperturbable (+5 vs effets mentaux)','Enseignements de l\'eau (Apnée, vision abyssale)','Parangon elfe bleu (+2 CON, +2 SAG)']}],
+  'culture-sylvain':    [{id:'cs01', nom:'Voie des Sylvains',        rangs:['Chant de la Terre (+5 DEX/SAG en forêt)','Enfant de la forêt (Capacité caste)','Archer émérite (Critique 19-20)','Compagnon animal supérieur','Parangon elfe vert (+2 DEX, +2 SAG)']}],
+  'culture-elfe-blanc': [{id:'ceblanc01',nom:'Voie des Elfes blancs',rangs:['Mémoire du monde (+5 tests érudition)','Prédispositions magiques','Lancier d\'élite (Maîtrise hast, +1 att/DM)','Blancheur immaculée (Immunité poison/maladie)','Parangon elfe blanc (+2 INT, +2 SAG)']}],
+  'culture-elfe-noir':  [{id:'cen01',nom:'Voie des Elfes noirs',     rangs:['Artiste de l\'ombre (+5 info/dissimulation)','Apprenti de Slurce (Capacité assassinat/savoirs)','Armes secrètes (Dissimulation, DM max)','Noir comme le sang (+2 tests à 0 PV)','Parangon elfe noir (+2 DEX, +2 CHA)']}],
+  'culture-forge':      [{id:'cf01', nom:'Voie de la Forge',         rangs:['Artisan de la Forge (+5 un métier)','Forgeron runique (Capacité magie)','Marteler le métal (+1 att/DM marteau)','Runes de défense (+2 DEF)','Maître artisan (+2 DEX, +2 INT)']}],
+  'culture-talion':     [{id:'ct01', nom:'Voie du Talion',           rangs:['Plein aux as (argent quotidien)','Sens des affaires (Capacité profil)','Pot-de-vin (+1 tests CHA contre argent)','La Loge noire (Garde du corps personnel)','Seigneur du Talion (+2 INT, +2 CHA)']}],
+  'culture-temple':     [{id:'ctemple01',nom:'Voie du Temple',       rangs:['Grosse tête (INT au lieu de FOR)','Enseigne du Temple (Capacité profil)','Invention étrange (Arbalète répétition)','Rites funéraires (Parler aux morts)','Maître du Temple (+2 CON, +2 INT)']}],
+  'culture-bouclier':   [{id:'cb01', nom:'Voie du Bouclier',         rangs:['Combat en phalange (+1 att/DEF par allié)','Formation militaire (Capacité profil)','Capitaine du Bouclier (Dévier projectiles)','Fuite interdite (Attaque gratuite vs retrait)','Veilleur du Roi (+2 FOR, +2 CHA)']}],
+  'culture-errants':    [{id:'ce01', nom:'Voie des Errants',         rangs:['Moins que rien (+5 interactions miséreux)','Passé révolu (Capacité rang 1 autre voie)','Paysan aguerri (+1 att/DM arme paysan)','Solidarité des Errants (Aide inconditionnelle)','Volonté héroïque (+2 CON, +2 SAG)']}],
+  'culture-nordique':   [{id:'cnord01',nom:'Voie nordique',          rangs:['Pied marin (+5 navigation/équilibrage)','Barbare (Capacité profil)','Expertise des haches (+1 att/DM)','Homme des clans (Bras droit fidèle)','Conquérant (+2 DEX, +2 CON)']}],
+  'culture-mitan':      [{id:'cmit01',nom:'Voie du Mitan',           rangs:['Homme des cités (+5 perception/info ville)','Tradition et Progrès (Capacité profil)','Modernisme (+1 att/DM arbalète)','Conspirateur (Appeler un contact)','Maître marchand (+2 INT, +2 CHA)']}],
+  'culture-australe':   [{id:'caus01',nom:'Voie australe',           rangs:['Érudition (+5 un domaine savoir)','Études arcaniques (Capacité magie)','Autorité culturelle (+2 Init/DEF)','Prédispositions arcaniques (CHA aux PM)','Mage (+2 INT, +2 SAG)']}],
+  'culture-orientale':  [{id:'cor01', nom:'Voie orientale',          rangs:['Connaissances cosmopolites (+5 négo)','Rejeton de la Cité (Capacité profil)','Sentir la magie (Détecter mages)','Chevaucheur de Dragons (Monture dragon)','Expert en filouterie (+2 DEX, +2 CHA)']}],
+  'culture-ogre':       [{id:'cogr01',nom:"Voie de l'Ogre",          rangs:['Énorme (Arme 2M à une main)','Brute (Capacité profil)','Attaque massive (DM bonus via CON)','Intuable (PV négatifs autorisés)','Monstre (+2 FOR, +2 CON)']}],
+  'culture-orc':        [{id:'corc01',nom:"Voie de l'Orc",           rangs:['Force de la nature (+5 FOR, FOR aux PV)','Talent violence (Capacité profil)','Critique brutal (DM x3)','Attaque sanglante (Saignement 1d6)','Colosse (+2 FOR, +2 CON)']}],
+  'culture-gobelin':    [{id:'cgob01',nom:'Voie du Gobelin',          rangs:['Insignifiant (Reporter attention ennemie)','Agile et sournois (Capacité profil)','Ombre mouvante (Se cacher, +2d6 DM)','Rochassier (Mouvement vertical)','Teigneux (+2 DEX, +2 INT)']}],
+  'combattant-c01': [{id:'c01',nom:'Voie du bastion',        rangs:['Défense alliée (DEF bouclier)','Blocage (Contre-attaque bouclier)','Coup de bouclier (Attaque d12 gratuite)','Contre-sort (Absorption via bouclier)','Armure lourde (Plaques, immunité critique)']}],
+  'combattant-c02': [{id:'c02',nom:'Voie de la bravoure',    rangs:['Robustesse (PV bonus progressifs)','Peau dure (+2 DEF permanente)','Prouesse (+5 test vs 1d4 PV)','Contre-approche (Attaque vs mouvement)','Constitution (+2 CON, 2d20 aux tests)']}],
+  'combattant-c03': [{id:'c03',nom:'Voie combat 2 armes',    rangs:['Ambidextrie (Main faible au d12)','Parade croisée (+2 DEF en attaque)','Équilibre (Arme d8 en main faible)','Double peine (+1d6 DM combo)','Maîtrise parfaite (Attaque au lieu de limitée)']}],
+  'combattant-c04': [{id:'c04',nom:'Voie combat monté',      rangs:['Fidèle monture (Cheval/cochon combat)','Cavalier émérite (+2 att., DEF partagée)','Massacre piétaille (+1d6 DM vs groupes)','Charge (40m, +1d6 DM, 2d20 att.)','Monture fantastique (Dragon/Griffon)']}],
+  'combattant-c05': [{id:'c05',nom:'Voie commandement',      rangs:["Action concertée (Échange d'initiative)",'À couvert (Dégâts distance/zone /2)','Exemplaire (Relance échec pour allié)','Ordre bataille (Action gratuite allié)','Charge fantastique (Assaut groupé +3 att.)']}],
+  'combattant-c06': [{id:'c06',nom:'Voie de la férocité',    rangs:['Cri de guerre (Malus att. ennemis)','Charge (+2 att., +1d6 DM)','Rage berserk (+2 att., +1d6 DM, -4 DEF)','Même pas mal (Rage auto vs critique)','Tourbillon (DM auto rayon 5m)']}],
+  'combattant-c07': [{id:'c07',nom:'Voie de la guerre',      rangs:['Posture (Ajustement Att/DEF/DM)','Désarmer (Test opposé pour désarmer)','Double attaque (2 attaques à -2)','Attaque circulaire (Att. tout contact)','Attaque puissante (d12 att., +2d6 DM)']}],
+  'combattant-c08': [{id:'c08',nom:'Voie maîtrise armes',    rangs:['Arme prédilection (+1 attaque)','Science critique (Critique 19-20)','Spécialisation (+2 DM arme choisie)','Attaque parfaite (2d20 att., +1d6 DM)','Riposte (Attaque vs échec adverse)']}],
+  'combattant-c09': [{id:'c09',nom:'Voie du pugilat',        rangs:['Poings de fer (DM mains nues létaux)','Peau de pierre (+DEF via CON)',"Peau d'acier (Réduction DM fixe 2)",'Déluge de coups (2 à 3 attaques mains nues)','Force héroïque (+2 FOR, 2d20 aux tests)']}],
+  'combattant-c10': [{id:'c10',nom:'Voie de la puissance',   rangs:['Argument taille (FOR aux PV/négociation)','Tour de force (+10 FOR vs PV)','Attaque brutale (-2 att., +1d6 DM)',"Briseur d'os (Critique 19-20 + malus cible)",'Vitalité (Soins auto 1d6 PV/heure)']}],
+  'aventurier-a01': [{id:'a01',nom:'Voie acrobatie',          rangs:['Acrobate (+5 tests agilité/équilibre)','Grâce féline (CHA à DEF/Init.)','Lancier couteau (Attaque gratuite dague)','Esquive (Test att. vs att. adverse)','Dextérité (+2 DEX, 2d20 aux tests)']}],
+  'aventurier-a02': [{id:'a02',nom:'Voie arbalètrie',         rangs:['Joli coup (Ignore les couvertures)','Tir rapide (Recharge gratuite/mouv.)','Tir double (2 arbalètes de poing)','As gâchette (+1d6 DM si att. > 25)','Tir mortel (d12 att., +2d6 DM)']}],
+  'aventurier-a03': [{id:'a03',nom:'Voie archerie',           rangs:['Sens affûtés (+5 perception, SAG aux DM)','Tir aveugle (Ignore invisibilité/noir)','Tir rapide (2 tirs d\'arc)','Flèche mortelle (2d20 att., DM x2)','Dans le mille (d12 att., +2d6 DM)']}],
+  'aventurier-a04': [{id:'a04',nom:'Voie assassinat',         rangs:['Discrétion (+5 DEX furtif)','Sournoise (+1d6/rang de dos)','Chirurgical (INT réduit seuil critique)','Surprise (Jamais surpris, Sournoise en (A))','Botte secrète (Critique = Sournoise auto)']}],
+  'aventurier-a05': [{id:'a05',nom:'Voie du bohème',          rangs:['Rumeurs/Légendes (+5 savoirs/identif.)','Argumenter (+5 CHA persuasion)','Débrouillard (+5 survie/artisanat)','Déguisement (Prendre apparence d\'autrui)','Touche-à-tout (Capacité rang 1-3 autre profil)']}],
+  'aventurier-a06': [{id:'a06',nom:'Voie du charme',          rangs:['Charmant (+5 CHA bluff/séduction)','Provocation (Forcer attaque, riposte auto)','Attaque flamboyante (CHA à att./DM)','Suggestion (Influencer une cible 24h)','Charisme (+2 CHA, 2d20 aux tests)']}],
+  'aventurier-a07': [{id:'a07',nom:'Voie de la chasse',       rangs:['Survie (+5 survie/discrétion nature)','Nourricière (Trouver vivres/plantes soins)','Attaque éclair (DEX à att./DM)','Ennemi juré (+SAG att., +1d6 DM)','Perception (+2 SAG, 2d20 aux tests)']}],
+  'aventurier-a08': [{id:'a08',nom:'Voie compagnon animal',   rangs:['Odorat (Loup : +5 tests piste)','Surveillance (Init. loup, PJ jamais surpris)','Combat (Le loup attaque avec le PJ)','Empathie (Parler aux bêtes, soins partagés)','Alpha (Le loup devient un Mâle Alpha)']}],
+  'aventurier-a09': [{id:'a09',nom:'Voie escrime',            rangs:['Finesse (DEX à l\'attaque contact)','Intel. combat (INT à DEF/Init.)','Feinte (+5 att. et +2d6 DM au tour suivant)','Ambidextrie (2 armes, attaque gratuite)','Botte mortelle (+2d6 DM si att. élevée)']}],
+  'aventurier-a10': [{id:'a10',nom:'Voie fourberie',          rangs:['Doigts agiles (+5 DEX vol/crochetage)','Détecter pièges (Savoir les éviter auto.)','Croc-en-jambe (Fait chuter sur critique)','Paralysie (Cible figée 1d4 tours)','Traître (Attaque gratuite vs allié)']}],
+  'mystique-m01': [{id:'m01',nom:'Voie alchimie',             rangs:['Fortifiant (Élixir soins + bonus tests)','Feu grégeois (Explosion zone 1d6/rang)','Huile instable (+1d6 DM feu arme)','Guérison (Soigne 3d6+INT PV)','Protection (Potions DEF magique/physique)']}],
+  'mystique-m02': [{id:'m02',nom:'Voie arts druidiques',      rangs:['Langage bêtes (+5 influence animaux)','Nuée insectes (Dégâts continus + malus)','Guetteur (Oiseau proie lié télépathie)','Masque prédateur (Traits fauves, INT att./DM)','Sagesse (+2 SAG, 2d20 aux tests)']}],
+  'mystique-m03': [{id:'m03',nom:'Voie divination',           rangs:['Sixième sens (+2 DEF/Init, +5 vs surprise)','Voir invisible (Détecte cachés/invisibles)','Clairvoyance (Voir/entendre à distance)','Prescience (Rejouer le tour de combat)','Hyperconscience (+2 SAG/INT, 2d20 tests)']}],
+  'mystique-m04': [{id:'m04',nom:'Voie envoûtement',          rangs:['Injonction (Ordre simple forcé)','Sommeil (Endormir plusieurs cibles)','Confusion (Cible désorientée ou folle)','Amitié (Charme humanoïde durable)','Domination (Contrôle mental total)']}],
+  'mystique-m05': [{id:'m05',nom:"Voie des forêts",           rangs:['Peau écorce (+2 à +4 DEF)','Prison végétale (Zone entrave/immobilise)','Baies magiques (Repas + soins PV)','Animation arbre (Arbre combat pour le PJ)','Régénération (Soins auto /tour)']}],
+  'mystique-m06': [{id:'m06',nom:'Voie des illusions',        rangs:['Image décalée (Esquive auto sur 5-6 d6)','Mirage (Créer image/son géant)','Imitation (Prendre apparence d\'une cible)','Dédoublement (Double de la cible combat)','Tueur fantasmé (Mort vs test SAG)']}],
+  'mystique-m07': [{id:'m07',nom:'Voie magie élémentaire',    rangs:['Brumes (Zone aveuglante/pénombre)','Sous tension (Décharges vs contact/att.)','Armure terre (Réduction DM élémentaires)','Boule de feu (Dégâts zone 4d6+INT)','Intel. (+2 INT, 2d20 aux tests)']}],
+  'mystique-m08': [{id:'m08',nom:'Voie magie runique',        rangs:['Forgeron (Arme enflammée + bonus forge)','Rune énergie (Relance d20/combat)','Rune puissance (DM max/combat)','Rune garde (Piège zone : feu/peur/alarme)','Rune tradition (Créer objets magiques)']}],
+  'mystique-m09': [{id:'m09',nom:'Voie mysticisme',           rangs:['Bénédiction (+1 att./tests pour alliés)','Protec. mal (+2 DEF/résistance vs Mal)','Délivrance (Annule malus/poisons)','Sanctuaire (Inattaquable si test SAG raté)','Rituel (d12 att., +2d6 DM magique)']}],
+  'mystique-m10': [{id:'m10',nom:'Voie sombres savoirs',      rangs:['Saignements (1d6 DM continus sanglants)','Malédiction (Cible lance 2d20 et garde pire)','Pacte (+3 jet vs 1d4 PV sacrifiés)','Hémorragie (Dégâts sanglants augmentés)','Invocation démon (Démon combat pour PJ)']}],
+  'prestige-pc01': [{id:'pc01',nom:'Armes lourdes',            rangs:['Allonge (+1 att., +5 Init arme 2M)','Frappe massive (+1d6 DM, cible renversée)','Tenir distance (+5 DEF vs contact)','Outrance (-DEF contre +2d6 DM)','Critique (+2d6 DM sur critique)']}],
+  'prestige-pc02': [{id:'pc02',nom:'Danse de guerre',          rangs:['Pirouette (+2 DEF, +5 acrobatie)','Vent lames (DEX à att./DM au choix)','Mouvement (10m gratuits par action)','Transe (+2 att./DEF, attaque gratuite d12)','Volte-face (+2 att., +1d6 DM cible diff.)']}],
+  'prestige-pc03': [{id:'pc03',nom:'Dogme de pierre',          rangs:['Indéracinable (Renversé impossible, +DEF)','Sens pierre (Localise tout contact sol)','Frappe pierre (Résultat 1 aux DM = Max)','Pétrification (Cible figée 1d6 min)','Corps pierre (RD 5, brise armes adverses)']}],
+  'prestige-pc04': [{id:'pc04',nom:'Ordre ailé',               rangs:['Chevalier (Monture ailée, +5 persuasion)','Aura Élément (+1d6 DM élémentaire arme)','Résistance (RD 5-10 vs élément monture)','Maturité (Monture boostée : 2d6+7 DM)','Souffle (Dégâts zone élémentaires 4d6)']}],
+  'prestige-pc05': [{id:'pc05',nom:'Purification',             rangs:['Sentir corruption (Détecte magie/démons)','Combattre (+2 att./DM vs Mal)','Chasseur (+2 DEF vs magie / +2 DM mages)','Préventif (Interdit usage magie cible)','Pureté (Immunité totale malus Mal)']}],
+  'prestige-pc06': [{id:'pc06',nom:'Rage ancestrale',          rangs:['Fureur (+5 intimidation, Cri de guerre)','Furie (+3 att., +2d6 DM, -6 DEF)','Étreinte (Immobilise et broie l\'ennemi)','Rage froide (Conserve DEF en rage)','Assaut final (DM x2 puis fin de rage)']}],
+  'prestige-pc07': [{id:'pc07',nom:'Sang draconique',          rangs:['Résistance (RD 5-10 vs Feu)','Férocité (FOR 18, griffes/morsure)','Souffle feu (Cône 5m, dégâts 2d6/rang)','Écailles (RD 5 si PV < 50%)','Ailes (Vol 30m, transformation temporaire)']}],
+  'prestige-pa01': [{id:'pa01',nom:'Archerie arcanique',       rangs:['Magie (Relance 1 aux DM, flèche magique)','Tueuse (+3 att., +1d6 DM cible nommée)','Animiste (Prison végétale via flèche)','Vivante (S\'enfonce dans chair, +2d6 DM)','Intangible (Ignore obstacles/murs)']}],
+  'prestige-pa02': [{id:'pa02',nom:'Audace',                   rangs:['Risque (+3 tests si lieu dangereux)','Mouche coche (+3-6 DEF vs mouvement)','Ça passe (Lancer 2d20 si danger mortel)','Poussée (+1 action mouvement vs PV)','Kamikaze (Attaque via DEX, DM zone massifs)']}],
+  'prestige-pa03': [{id:'pa03',nom:'Duel',                     rangs:['Vives lames (DEX à att./DM au choix)','Défi (+2 att./DEF vs une cible)','Focus (+DEF vs autres adversaires)','Parade (Esquive att. au contact défiée)','Mental (Relance dé d\'attaque vs cible)']}],
+  'prestige-pa04': [{id:'pa04',nom:'Flibusterie',              rangs:['Équilibriste (+5 tests agilité navire/mer)','Crosse (Attaque gratuite d12 avec arme tir)','Abordage (+5 att., +2d6 DM 1er tour)','Sabre poing (Tir + contact sans malus)','Pas quartier (Attaque gratuite vs fuite)']}],
+  'prestige-pa05': [{id:'pa05',nom:'Lycanthropie',             rangs:['Hybride (Griffes/Morsure, FOR/DEX +2)','Éventration (+2d6 DM si 2 att. réussies)','Animale (Forme loup/panthère complète)','Odeur sang (+1 att./DM par 10 PV perdus)','Fourrure acier (+3 DEF, RD 3)']}],
+  'prestige-pa06': [{id:'pa06',nom:'Poisons',                  rangs:['Connaissance (Identification, appli. auto)','Rapide (+2d6 à +3d6 DM sur 1ère att.)','Affaibli (Cible affaiblie sur 1ère att.)','Résistance (Test CON pour ignorer poisons)','Virulents (Accès poisons Mortels/Lents)']}],
+  'prestige-pa07': [{id:'pa07',nom:'Rituels',                  rangs:['Choix 1 (Animation mort ou Imitation)','Choix 2 (Communion esprit ou Eau sens)','Choix 3 (Sanctuaire 20m ou autre rituel)','Choix 4 (Acquérir nouveau rituel puissant)','Choix 5 (Maîtrise totale des rituels)']}],
+  'prestige-pm01': [{id:'pm01',nom:'Arcanes',                  rangs:['Invisibilité (Disparaître 1d6+ min)','Hâte (+1 action attaque ou mouvement)','Foudre (5d6 DM en ligne droite)','Téléportation (Dép. immédiat INT x 10m)','Désintégration (6d6 DM, détruit matière)']}],
+  'prestige-pm02': [{id:'pm02',nom:'Arts primitifs',           rangs:['Gri-gri (Relance d20 vs 1 PV sacrifié)','Ombre (L\'ombre ennemie attaque son maître)','Sang (Sacrifie PV pour lancer sorts)','Vents âmes (1d6 DM/tour + malus action)','Mauvais œil (-2 tests, échec critique létal)']}],
+  'prestige-pm03': [{id:'pm03',nom:'Cristaux',                 rangs:['1er Cristal (Fabriquer cristal : ex +2 CON)','Duo (Utiliser 2 cristaux simultanés)','Trio (Utiliser 3 cristaux simultanés)','Quatuor (Utiliser 4 cristaux simultanés)','Maîtrise (5 cristaux, 2 identiques max.)']}],
+  'prestige-pm04': [{id:'pm04',nom:'Éléments',                 rangs:['Élément 1 (Ex : Marcher sur eau / apnée)','Élément 2 (Ex : RD Feu, détecter pièges sol)','Élément 3 (Choix nouvel élément)','Élément 4 (Choix nouvel élément)','Forme (Transformation élémentaire, RD+)']}],
+  'prestige-pm05': [{id:'pm05',nom:'Glace',                    rangs:['Verglas (Zone chute au sol 10m)','Cœur (Réduction DM Froid/Électricité)','Cône froid (2d6 à 4d6 DM, cible ralentie)','Présence (+4 DEF, immunité froid)','Tempête (5d6+INT zone 10m, ralenti)']}],
+};
+
+const PEUPLE_CULTURES = {
+  'peuple-elfe':        ['culture-elfe-bleu','culture-sylvain','culture-elfe-blanc','culture-elfe-noir'],
+  'peuple-nain':        ['culture-forge','culture-talion','culture-temple','culture-bouclier','culture-errants'],
+  'peuple-humain':      ['culture-nordique','culture-mitan','culture-australe','culture-orientale'],
+  'peuple-peauxvertes': ['culture-ogre','culture-orc','culture-gobelin'],
+};
+
+const VOIES_OPTIONS = {
+  peuple: [
+    {val:'',          lbl:'— Choisir un peuple —'},
+    {val:'peuple-elfe',        lbl:'Elfe'},
+    {val:'peuple-nain',        lbl:'Nain'},
+    {val:'peuple-humain',      lbl:'Humain'},
+    {val:'peuple-peauxvertes', lbl:'Peaux vertes'},
+  ],
+  fam: [
+    {val:'', lbl:'— Choisir une voie —'},
+    {val:'combattant-c01',lbl:'Combattants — Voie du bastion'},
+    {val:'combattant-c02',lbl:'Combattants — Voie de la bravoure'},
+    {val:'combattant-c03',lbl:'Combattants — Voie combat 2 armes'},
+    {val:'combattant-c04',lbl:'Combattants — Voie combat monté'},
+    {val:'combattant-c05',lbl:'Combattants — Voie commandement'},
+    {val:'combattant-c06',lbl:'Combattants — Voie de la férocité'},
+    {val:'combattant-c07',lbl:'Combattants — Voie de la guerre'},
+    {val:'combattant-c08',lbl:'Combattants — Voie maîtrise armes'},
+    {val:'combattant-c09',lbl:'Combattants — Voie du pugilat'},
+    {val:'combattant-c10',lbl:'Combattants — Voie de la puissance'},
+    {val:'aventurier-a01',lbl:'Aventuriers — Voie acrobatie'},
+    {val:'aventurier-a02',lbl:'Aventuriers — Voie arbalètrie'},
+    {val:'aventurier-a03',lbl:'Aventuriers — Voie archerie'},
+    {val:'aventurier-a04',lbl:'Aventuriers — Voie assassinat'},
+    {val:'aventurier-a05',lbl:'Aventuriers — Voie du bohème'},
+    {val:'aventurier-a06',lbl:'Aventuriers — Voie du charme'},
+    {val:'aventurier-a07',lbl:'Aventuriers — Voie de la chasse'},
+    {val:'aventurier-a08',lbl:'Aventuriers — Voie compagnon animal'},
+    {val:'aventurier-a09',lbl:'Aventuriers — Voie escrime'},
+    {val:'aventurier-a10',lbl:'Aventuriers — Voie fourberie'},
+    {val:'mystique-m01',lbl:'Mystiques — Voie alchimie'},
+    {val:'mystique-m02',lbl:'Mystiques — Voie arts druidiques'},
+    {val:'mystique-m03',lbl:'Mystiques — Voie divination'},
+    {val:'mystique-m04',lbl:'Mystiques — Voie envoûtement'},
+    {val:'mystique-m05',lbl:'Mystiques — Voie des forêts'},
+    {val:'mystique-m06',lbl:'Mystiques — Voie des illusions'},
+    {val:'mystique-m07',lbl:'Mystiques — Voie magie élémentaire'},
+    {val:'mystique-m08',lbl:'Mystiques — Voie magie runique'},
+    {val:'mystique-m09',lbl:'Mystiques — Voie mysticisme'},
+    {val:'mystique-m10',lbl:'Mystiques — Voie sombres savoirs'},
+    {val:'prestige-pc01',lbl:'Prestige Combattants — Armes lourdes'},
+    {val:'prestige-pc02',lbl:'Prestige Combattants — Danse de guerre'},
+    {val:'prestige-pc03',lbl:'Prestige Combattants — Dogme de pierre'},
+    {val:'prestige-pc04',lbl:'Prestige Combattants — Ordre ailé'},
+    {val:'prestige-pc05',lbl:'Prestige Combattants — Purification'},
+    {val:'prestige-pc06',lbl:'Prestige Combattants — Rage ancestrale'},
+    {val:'prestige-pc07',lbl:'Prestige Combattants — Sang draconique'},
+    {val:'prestige-pa01',lbl:'Prestige Aventuriers — Archerie arcanique'},
+    {val:'prestige-pa02',lbl:'Prestige Aventuriers — Audace'},
+    {val:'prestige-pa03',lbl:'Prestige Aventuriers — Duel'},
+    {val:'prestige-pa04',lbl:'Prestige Aventuriers — Flibusterie'},
+    {val:'prestige-pa05',lbl:'Prestige Aventuriers — Lycanthropie'},
+    {val:'prestige-pa06',lbl:'Prestige Aventuriers — Poisons'},
+    {val:'prestige-pa07',lbl:'Prestige Aventuriers — Rituels'},
+    {val:'prestige-pm01',lbl:'Prestige Mystiques — Arcanes'},
+    {val:'prestige-pm02',lbl:'Prestige Mystiques — Arts primitifs'},
+    {val:'prestige-pm03',lbl:'Prestige Mystiques — Cristaux'},
+    {val:'prestige-pm04',lbl:'Prestige Mystiques — Éléments'},
+    {val:'prestige-pm05',lbl:'Prestige Mystiques — Glace'},
+  ],
+};
+
+// ── Helpers ──────────────────────────────────────────────
+function coutRang(r){ return r<=2?1:2; } // rang 1-2 = 1pt, rang 3-5 = 2pts
+
+function totalPtsDepenses(ch){
+  if(!ch.voies) return 0;
+  let t=0;
+  Object.values(ch.voies).forEach(arr=>{ arr.forEach((on,i)=>{ if(on) t+=coutRang(i+1); }); });
+  return t;
+}
+
+function ptsRestants(ch){ return (ch.niveau||1)*2 - totalPtsDepenses(ch); }
+
+function getVoieDef(key){
+  if(!key) return null;
+  return VOIES_DATA[key]?.[0] || null;
+}
+
+function getCultureOptions(peupleKey){
+  const keys = PEUPLE_CULTURES[peupleKey] || [];
+  return [{val:'',lbl:'— Choisir une culture —'}, ...keys.map(k=>({val:k, lbl:getVoieDef(k)?.nom||k}))];
+}
+
+function ensureVoies(ch){
+  if(!ch.voies) ch.voies={};
+  if(!ch.peuple) ch.peuple='';
+  if(!ch.culture) ch.culture='';
+  if(!ch.voie1) ch.voie1='';
+  if(!ch.voie2) ch.voie2='';
+  if(!ch.voie3) ch.voie3='';
+}
+
+// ── Render dropdowns in Config ────────────────────────────
+function renderVoiesDropdowns(){
+  const ch=c(); ensureVoies(ch);
+  const el=document.getElementById('voies-dropdowns'); if(!el) return;
+
+  const pOpts = VOIES_OPTIONS.peuple.map(o=>`<option value="${o.val}"${ch.peuple===o.val?' selected':''}>${o.lbl}</option>`).join('');
+  const cultOpts = getCultureOptions(ch.peuple).map(o=>`<option value="${o.val}"${ch.culture===o.val?' selected':''}>${o.lbl}</option>`).join('');
+  const famOpts = (sel) => VOIES_OPTIONS.fam.map(o=>`<option value="${o.val}"${sel===o.val?' selected':''}>${o.lbl}</option>`).join('');
+
+  el.innerHTML=`
+    <div class="cfg-row"><label>Peuple</label>
+      <select class="cfg-select" style="flex:1;min-width:0;font-size:11px;" id="dd-peuple" onchange="onPeupleChange()">
+        ${pOpts}
+      </select></div>
+    <div class="cfg-row"><label>Culture</label>
+      <select class="cfg-select" style="flex:1;min-width:0;font-size:11px;" id="dd-culture" onchange="onDdChange('culture')"${!ch.peuple?' disabled':''}>
+        ${cultOpts}
+      </select></div>
+    <div class="cfg-row"><label>Voie 1</label>
+      <select class="cfg-select" style="flex:1;min-width:0;font-size:11px;" id="dd-voie1" onchange="onDdChange('voie1')">
+        ${famOpts(ch.voie1)}
+      </select></div>
+    <div class="cfg-row"><label>Voie 2</label>
+      <select class="cfg-select" style="flex:1;min-width:0;font-size:11px;" id="dd-voie2" onchange="onDdChange('voie2')">
+        ${famOpts(ch.voie2)}
+      </select></div>
+    <div class="cfg-row"><label>Voie 3</label>
+      <select class="cfg-select" style="flex:1;min-width:0;font-size:11px;" id="dd-voie3" onchange="onDdChange('voie3')">
+        ${famOpts(ch.voie3)}
+      </select></div>`;
+}
+
+function onPeupleChange(){
+  const ch=c(); ensureVoies(ch);
+  const val=document.getElementById('dd-peuple').value;
+  if(val!==ch.peuple){
+    // Reset culture rangs
+    if(ch.culture && ch.voies[ch.culture]) delete ch.voies[ch.culture];
+    ch.culture='';
+  }
+  ch.peuple=val;
+  saveState();
+  renderVoiesDropdowns(); // re-render to update culture options
+}
+
+function onDdChange(field){
+  const ch=c(); ensureVoies(ch);
+  const newVal=document.getElementById('dd-'+field).value;
+  // Clear rangs of old voie
+  const oldKey = ch[field];
+  if(oldKey && oldKey!==newVal && ch.voies[oldKey]) delete ch.voies[oldKey];
+  ch[field]=newVal;
+  saveState();
+  renderVoiesScreen();
+}
+
+// ── Render voies screen ───────────────────────────────────
+function renderVoiesScreen(){
+  const ch=c(); ensureVoies(ch);
+  const el=document.getElementById('voies-content'); if(!el) return;
+
+  const pts=ptsRestants(ch);
+  const ptsTotal=(ch.niveau||1)*2;
+
+  const slots=[
+    {key:ch.peuple,   label:'🌍 Peuple'},
+    {key:ch.culture,  label:'🏛 Culture'},
+    {key:ch.voie1,    label:'⚔ Voie 1'},
+    {key:ch.voie2,    label:'⚔ Voie 2'},
+    {key:ch.voie3,    label:'⚔ Voie 3'},
+  ];
+
+  const hasAny = slots.some(s=>s.key);
+
+  el.innerHTML=`
+    <div class="voie-pts-bar">
+      <div class="voie-pts-label">Points de rang</div>
+      <div style="display:flex;align-items:baseline;gap:4px;">
+        <span class="voie-pts-num${pts===0?' zero':''}">${pts}</span>
+        <span class="voie-pts-total"> / ${ptsTotal}</span>
+      </div>
+    </div>
+    ${!hasAny
+      ? '<p style="color:var(--muted);font-style:italic;text-align:center;font-size:14px;padding:16px 0;">Choisissez vos voies dans l\'onglet Config.</p>'
+      : slots.filter(s=>s.key).map(s=>renderVoieBlock(ch,s.key,s.label)).join('')
+    }`;
+}
+
+function renderVoieBlock(ch, voieKey, label){
+  const def=getVoieDef(voieKey); if(!def) return '';
+  if(!ch.voies[voieKey]) ch.voies[voieKey]=[false,false,false,false,false];
+  const rangs=ch.voies[voieKey];
+  const pts=ptsRestants(ch);
+
+  const rangsHTML=rangs.map((on,i)=>{
+    const cout=coutRang(i+1);
+    const prevOk=i===0||rangs[i-1];
+    const canBuy=!on&&prevOk&&pts>=cout;
+    const canDrop=on&&(i===4||!rangs[i+1]);
+    let cls='rang-row ';
+    if(on) cls+='r-active';
+    else if(canBuy) cls+='r-buyable';
+    else cls+='r-locked';
+    const onclick=(canBuy||canDrop)?`onclick="toggleRangV('${voieKey}',${i})"`:'' ;
+    return `<div class="${cls}" ${onclick}>
+      <div class="rang-badge">R${i+1}<span class="rang-cost">${cout}pt</span></div>
+      <div class="rang-text">${def.rangs[i]}</div>
+      ${on?'<div class="rang-check">✓</div>':''}
+    </div>`;
+  }).join('');
+
+  return `<div class="voie-section">
+    <div class="voie-section-name">
+      <span>${label}</span>
+      <span class="voie-section-nom">${def.nom}</span>
+    </div>
+    ${rangsHTML}
+  </div>`;
+}
+
+function toggleRangV(voieKey, idx){
+  const ch=c(); ensureVoies(ch);
+  if(!ch.voies[voieKey]) ch.voies[voieKey]=[false,false,false,false,false];
+  const rangs=ch.voies[voieKey];
+  const pts=ptsRestants(ch);
+  const cout=coutRang(idx+1);
+  if(rangs[idx]){
+    // Retirer — seulement si pas de rang supérieur
+    if(idx<4&&rangs[idx+1]) return;
+    rangs[idx]=false;
+  } else {
+    // Acheter — rang précédent requis + assez de points
+    if(idx>0&&!rangs[idx-1]) return;
+    if(pts<cout) return;
+    rangs[idx]=true;
+  }
+  saveState();
+  renderVoiesScreen();
+}
+
+
+function render(){
+  const ch=c();
+  ['jet','atk','soi','but','voi'].forEach(k=>{const e=document.getElementById('ini-'+k);if(e)e.textContent=ch.name[0].toUpperCase();});
+
+  renderStatBar('sb-jet', ch, 'Appuie sur une caractéristique');
+  renderStatBar('sb-voi', ch, 'Niveau '+ch.niveau+' — '+((ch.niveau||1)*2)+' points de rang disponibles');
+  renderStatBar('sb-atk', ch, ch.famille+' · '+sign(getModContact(ch))+' Contact · '+sign(getModDistance(ch))+' Dist · '+sign(getModMagique(ch))+' Mag');
+  renderStatBar('sb-soi', ch);
+  renderStatBar('sb-but', ch);
+  renderStatBar('sb-cfg', ch, 'Personnage actif');
+
+  // Soins PDV hero
+  const el=document.getElementById('pdv-cur'); if(el) el.textContent=ch.pdvCur;
+  const em=document.getElementById('pdv-max'); if(em) em.textContent=ch.pdvMax;
+  const pct=Math.max(0,ch.pdvCur/ch.pdvMax*100);
+  const bar=document.getElementById('hp-fill');
+  if(bar){bar.style.width=pct+'%';bar.style.background=pct>50?'#5ab55a':pct>25?'#b8860b':'#c0392b';}
+
+  // Jet grid
+  grid('g-jet',false);
+
+  // Attaque buttons
+  renderAtkBtns();
+
+  // Config
+  cfgList();
+  modsGroup();
+  armesConfig();
+  renderVoiesDropdowns();
+  renderVoiesScreen();
+
+  // Butin
+  const or=document.getElementById('butin-or');
+  const ag=document.getElementById('butin-argent');
+  const cu=document.getElementById('butin-cuivre');
+  const tr=document.getElementById('butin-tresors');
+  if(or) or.value=S.butin.or;
+  if(ag) ag.value=S.butin.argent;
+  if(cu) cu.value=S.butin.cuivre;
+  if(tr) tr.value=S.butin.tresors;
+
+  // Portee row visibility
+  togglePorteeRow();
+}
+
+function st(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+
+function grid(id,isDef){
+  const el=document.getElementById(id); if(!el) return;
+  const ch=c();
+  el.innerHTML=CARACS.map(n=>{
+    const m=ch.mods[n]??0,s=m>=0?'+':'';
+    return`<div class="cbox" id="${id}-${n}" onclick="roll('${id}','${n}',${m},${isDef})">
+      <div class="flash-overlay"></div>
+      <div class="cname">${n}</div><div class="cmod">${s}${m}</div>
+      <div class="cres" id="res-${id}-${n}">—</div></div>`;
+  }).join('');
+}
+
+function renderAtkBtns(){
+  const ch=c();
+  const hasOff=ch.armes.contact.off>=0;
+  const mc=getModContact(ch),md=getModDistance(ch),mm=getModMagique(ch);
+  const ARMES=getArmes();
+  const armeContact=ARMES.contact[ch.armes.contact.main]||ARMES.contact[0];
+  const armeOff=hasOff?(ARMES.contact[ch.armes.contact.off]||ARMES.contact[0]):null;
+  const armeDist=ARMES.distance[ch.armes.distance.main]||ARMES.distance[0];
+  const armeMag=ARMES.magique[ch.armes.magique.main]||ARMES.magique[0];
+
+  const wrap=document.getElementById('atk-btns-wrap');
+  wrap.className='atk-btns '+(hasOff?'two-contact':'one-contact');
+
+  wrap.innerHTML=
+    `<div class="atk-btn contact" id="btn-contact-main" onclick="rollAttaque('contact','main')">
+      <div class="flash-overlay"></div>
+      <div class="atk-icon">⚔</div>
+      <div class="atk-lbl">Contact${hasOff?' (Main)':''}</div>
+      <div class="atk-mod">${sign(mc)}</div>
+      <div class="atk-res" id="res-contact-main">—</div>
+    </div>`+
+    (hasOff?`<div class="atk-btn contact off" id="btn-contact-off" onclick="rollAttaque('contact','off')">
+      <div class="flash-overlay"></div>
+      <div class="atk-icon">🗡</div>
+      <div class="atk-lbl">Contact (Sec)</div>
+      <div class="atk-mod">${sign(mc)}</div>
+      <div class="atk-res" id="res-contact-off">—</div>
+    </div>`:'')
+    +`<div class="atk-btn distance" id="btn-distance" onclick="rollAttaque('distance','main')">
+      <div class="flash-overlay"></div>
+      <div class="atk-icon">🏹</div>
+      <div class="atk-lbl">Distance</div>
+      <div class="atk-mod">${sign(md)}</div>
+      <div class="atk-res" id="res-distance">—</div>
+    </div>
+    <div class="atk-btn magique" id="btn-magique" onclick="rollAttaque('magique','main')">
+      <div class="flash-overlay"></div>
+      <div class="atk-icon">✨</div>
+      <div class="atk-lbl">Magique</div>
+      <div class="atk-mod">${sign(mm)}</div>
+      <div class="atk-res" id="res-magique">—</div>
+    </div>`;
+}
+
+function cfgList(){
+  const ch=c();
+  document.getElementById('cfg-list').innerHTML=
+    `<div class="cfg-row"><label>Nom</label>
+       <input type="text" id="ci-name" value="${ch.name}"
+         style="flex:1;padding:5px 8px;background:rgba(0,0,0,0.35);border:1px solid var(--border);
+                border-radius:6px;color:var(--parch);font-family:'Cinzel',serif;font-size:13px;
+                font-weight:600;outline:none;transition:border-color .2s;min-width:0;"
+         onfocus="this.style.borderColor='var(--gold)'"
+         onblur="this.style.borderColor='var(--border)'"/></div>
+     <div class="cfg-row"><label>Famille</label>
+       <select class="cfg-select" id="ci-famille">
+         <option${ch.famille==='Aventurier'?' selected':''}>Aventurier</option>
+         <option${ch.famille==='Combattant'?' selected':''}>Combattant</option>
+         <option${ch.famille==='Mystique'?' selected':''}>Mystique</option>
+       </select></div>
+     <div class="cfg-row"><label>Niveau</label><input type="number" id="ci-niveau" value="${ch.niveau||1}"/></div>
+     <div class="cfg-row"><label>Pdv max</label><input type="number" id="ci-pdvMax" value="${ch.pdvMax}"/></div>
+     <div class="cfg-row"><label>Pdv actuels</label><input type="number" id="ci-pdvCur" value="${ch.pdvCur}"/></div>
+     <div class="cfg-row"><label>Initiative</label><input type="number" id="ci-init" value="${ch.init}"/></div>`;
+}
+
+function modsGroup(){
+  const ch=c();
+  document.getElementById('mods-group').innerHTML=CARACS.map(n=>`
+    <div class="mod-cell">
+      <label>${n}</label>
+      <input type="number" id="ci-m${n}" value="${ch.mods[n]??0}"/>
+    </div>`).join('');
+}
+
+function armesConfig(){
+  const ch=c();
+  const ARMES=getArmes();
+  const html=['contact','distance','magique'].map(type=>{
+    const icons={contact:'⚔',distance:'🏹',magique:'✨'};
+    const isContact=type==='contact';
+    const list=ARMES[type].map((a,i)=>{
+      const isCustom=i>=ARMES_BASE[type].length;
+      const isMain=ch.armes[type].main===i;
+      const isOff=isContact&&ch.armes.contact.off===i;
+      return`<div class="arme-item${isCustom?' custom':''}">
+        <div class="ai-name">${a.nom}</div>
+        <div class="ai-dm">${a.dm}</div>
+        ${a.portee?`<div class="ai-portee">${a.portee}</div>`:'<div class="ai-portee"></div>'}
+        <div class="arme-checks">
+          <button class="arme-check-btn${isMain?' active-main':''}" onclick="equipArme('${type}',${i},'main')">${isMain?'✓ Prin':'Prin'}</button>
+          ${isContact?`<button class="arme-check-btn${isOff?' active-off':''}" onclick="equipArme('contact',${i},'off')">${isOff?'✓ Sec':'Sec'}</button>`:''}
+        </div>
+        ${isCustom?`<span class="ai-del" onclick="deleteCustomArme('${type}',${i-ARMES_BASE[type].length})" title="Supprimer">✕</span>`:''}
+      </div>`;
+    }).join('');
+    return`<div><div class="arme-cat-title">${icons[type]} ${type.charAt(0).toUpperCase()+type.slice(1)}</div>
+      <div class="arme-list">${list}</div></div>`;
+  }).join('');
+  document.getElementById('armes-cfg').innerHTML=html;
+}
+
+function equipArme(type,idx,slot){
+  const ch=c();
+  if(slot==='main'){
+    ch.armes[type].main=idx;
+  } else {
+    // slot==='off' (contact only) — toggle
+    ch.armes.contact.off = ch.armes.contact.off===idx ? -1 : idx;
+  }
+  saveState();render();
+  const ARMES=getArmes();
+  toast((slot==='main'?'Main principale':'Main secondaire')+' : '+ARMES[type][idx].nom);
+}
+
+// ══ ADD CUSTOM ARME ══
+function togglePorteeRow(){
+  const type=document.getElementById('new-arme-type')?.value;
+  const row=document.getElementById('new-arme-portee-row');
+  if(row) row.style.display=(type==='distance')?'flex':'none';
+}
+document.getElementById('new-arme-type').addEventListener('change',togglePorteeRow);
+
+function addCustomArme(){
+  const nom=document.getElementById('new-arme-nom').value.trim();
+  if(!nom){document.getElementById('new-arme-nom').style.borderColor='var(--blood2)';return;}
+  const type=document.getElementById('new-arme-type').value;
+  const nb=parseInt(document.getElementById('new-arme-nb').value)||1;
+  const faces=document.getElementById('new-arme-faces').value;
+  const mod=document.getElementById('new-arme-mod').value;
+  const portee=type==='distance'?document.getElementById('new-arme-portee').value.trim():'';
+  const arme={nom,dm:`${nb}d${faces}`,mod};
+  if(portee) arme.portee=portee;
+  S.customArmes[type].push(arme);
+  saveState();render();
+  document.getElementById('new-arme-nom').value='';
+  toast(`✦ "${nom}" ajoutée !`);
+}
+
+function deleteCustomArme(type,customIdx){
+  S.customArmes[type].splice(customIdx,1);
+  // Adjust equipped index if needed
+  const base=ARMES_BASE[type].length;
+  const ch=c();
+  if(ch.armes[type].main>=base+customIdx) ch.armes[type].main=Math.max(0,ch.armes[type].main-1);
+  if(type==='contact'&&ch.armes.contact.off>=base+customIdx)
+    ch.armes.contact.off=Math.max(-1,ch.armes.contact.off-1);
+  saveState();render();toast('Arme supprimée.');
+}
+
+// ══ ROLL (carac) — résultat inline, plus de popup ══
+// Stocke le dernier jet pour la mécanique de chance
+let lastJet = {name:'', mod:0, die:0, tot:0, isDef:false};
+
+function roll(gridId, name, mod, isDef){
+  const box = document.getElementById(gridId+'-'+name); if(!box) return;
+  box.classList.add('rolling');
+  setTimeout(()=>box.classList.remove('rolling'), 280);
+  const die = Math.floor(Math.random()*20)+1;
+  const tot = die+mod;
+  const s = mod>=0?'+':'';
+  // Flash sur la case
+  box.classList.add('flashing');
+  setTimeout(()=>box.classList.remove('flashing'), 300);
+
+  // Mémoriser le jet
+  lastJet = {name, mod, die, tot, isDef};
+
+  // Affichage inline uniquement si c'est le screen jet (gridId==='g-jet')
+  if(gridId === 'g-jet'){
+    showJetResult(name, die, mod, tot, isDef);
+  } else {
+    // Pour les grids d'attaque/défense on garde l'affichage dans la case
+    const resEl = document.getElementById('res-'+gridId+'-'+name);
+    if(resEl) resEl.textContent = tot;
+  }
+}
+
+function showJetResult(name, die, mod, tot, isDef){
+  const s = mod>=0?'+':'';
+  const zone  = document.getElementById('jet-result-zone');
+  const lbl   = document.getElementById('jet-r-lbl');
+  const calc  = document.getElementById('jet-r-calc');
+  const numEl = document.getElementById('jet-r-num');
+  const sub   = document.getElementById('jet-r-sub');
+
+  lbl.textContent  = (isDef?'Défense ':'')+name;
+  calc.textContent = `🎲 ${die}  ${s}${mod}`;
+  numEl.textContent= tot;
+  numEl.className  = 'jet-result-num'+(die===20?' crit':die===1?' fail':'');
+  sub.textContent  = die===20?'✦ Critique ! ✦':die===1?'✕ Échec critique':'';
+
+  zone.style.display = 'block';
+
+  // Chance box
+  const ch = c();
+  const pc = getPC(ch);
+  const chanceBox = document.getElementById('chance-box');
+  const pcDisp    = document.getElementById('chance-pc-display');
+
+  if(pc > 0){
+    pcDisp.textContent = pc+' PC restant'+(pc>1?'s':'');
+    chanceBox.style.display = 'block';
+    // Réactiver les boutons
+    document.querySelectorAll('.chance-btn').forEach(b=>b.disabled=false);
+  } else {
+    chanceBox.style.display = 'none';
+  }
+}
+
+function useChance(action){
+  const ch = c();
+  const pc = getPC(ch);
+  if(pc <= 0) return;
+
+  // Décompter 1 PC en modifiant le mod de CHA de façon à ce que PC baisse de 1
+  // PC = 2 + CHA + (Aventurier ? 2 : 0) → baisser CHA de 1
+  ch.mods.CHA = (ch.mods.CHA||0) - 1;
+  saveState();
+
+  let newDie  = lastJet.die;
+  let newTot  = lastJet.tot;
+  const mod   = lastJet.mod;
+
+  if(action === 'reroll'){
+    newDie = Math.floor(Math.random()*20)+1;
+    newTot = newDie + mod;
+    lastJet.die = newDie;
+    lastJet.tot = newTot;
+  } else {
+    // +10
+    newTot = lastJet.tot + 10;
+    lastJet.tot = newTot;
+  }
+
+  // Désactiver les boutons (1 usage par jet)
+  document.querySelectorAll('.chance-btn').forEach(b=>b.disabled=true);
+
+  showJetResult(lastJet.name, lastJet.die, lastJet.mod, newTot, lastJet.isDef);
+  render(); // Met à jour la stat bar avec le nouveau PC
+
+  const newPc = getPC(ch);
+  toast('Chance utilisée — '+newPc+' PC restant'+(newPc>1?'s':''));
+}
+
+function closePopup(){document.getElementById('popup').classList.remove('show');}
+
+// ══ ROLL ATTAQUE ══
+function rollAttaque(type,slot){
+  const ch=c();
+  const ARMES=getArmes();
+  const isOff=slot==='off';
+  // Dé d'attaque : D20 pour main principale, D12 pour main secondaire
+  const dieFaces=isOff?12:20;
+  const modVal=type==='contact'?getModContact(ch):type==='distance'?getModDistance(ch):getModMagique(ch);
+  const die=Math.floor(Math.random()*dieFaces)+1;
+  const tot=die+modVal;
+  const isCrit=die===dieFaces; // critique = max du dé
+  const isEchec=die===1;
+
+  const btnId='btn-'+type+(slot==='off'?'-off':'-main');
+  const btn=document.getElementById(btnId);
+  if(btn){
+    btn.classList.add('rolling');
+    setTimeout(()=>btn.classList.remove('rolling'),280);
+    const fl=btn.querySelector('.flash-overlay');
+    if(fl){fl.style.animation='none';setTimeout(()=>{fl.style.animation='';btn.classList.add('flashing');setTimeout(()=>btn.classList.remove('flashing'),300);},10);}
+  }
+  const resId='res-'+type+(isOff?'-off':'-main');
+  const resEl=document.getElementById(resId)||document.getElementById('res-'+type);
+  if(resEl) resEl.textContent=tot;
+
+  const armeIdx=isOff?ch.armes.contact.off:ch.armes[type].main;
+  const arme=ARMES[type][armeIdx>=0?armeIdx:0]||ARMES[type][0];
+  const degArmeMod=arme.mod==='-'?0:(ch.mods[arme.mod]||0);
+  const{total:rawDeg,detail:degDetail}=lancerDe(arme.dm);
+  const finalDeg=isCrit?(rawDeg+degArmeMod)*2:rawDeg+degArmeMod;
+
+  const zone=document.getElementById('degats-zone');
+  zone.className='degats-zone active-'+type;
+  const slotLabel=isOff?' (Main sec. D12)':'';
+  const critTxt=isCrit?`<div style="color:var(--gold2);font-family:Cinzel,serif;font-size:11px;margin-top:4px;">✦ CRITIQUE — dégâts doublés ✦</div>`:'';
+  const modTxt=arme.mod!=='-'?` + ${arme.mod}(${degArmeMod>=0?'+':''}${degArmeMod})`:'';
+  zone.innerHTML=isEchec?
+    `<div class="degats-label">${arme.nom}${slotLabel}</div>
+     <div class="degats-val" style="color:var(--blood2);font-size:36px;">Raté</div>
+     <div style="color:var(--blood2);font-family:Cinzel,serif;font-size:11px;margin-top:4px;">✕ Échec critique</div>`:
+    `<div class="degats-label">${arme.nom}${slotLabel} · Jet : ${tot}</div>
+     <div class="degats-arme">${degDetail}${modTxt}</div>
+     <div class="degats-val${isCrit?' crit':''}">${finalDeg}</div>
+     <div class="degats-detail">${isCrit?'(doublé) ':''} dégâts</div>${critTxt}`;
+}
+
+// ══ PDV ══
+function pdv(d){
+  const ch=c();
+  ch.pdvCur=Math.max(0,Math.min(ch.pdvMax,ch.pdvCur+d));
+  render();saveState();
+  if(ch.pdvCur===0){setTimeout(openAgonie,300);}
+  else{toast((d>0?'+':'')+d+' Pdv → '+ch.pdvCur+'/'+ch.pdvMax);}
+}
+
+// ══ AGONIE ══
+const AG={mort:0,vie:0,done:false};
+function openAgonie(){
+  AG.mort=0;AG.vie=0;AG.done=false;renderAgonie();
+  document.getElementById('agonie-result').textContent='';
+  document.getElementById('agonie-sub').textContent='Lance le dé...';
+  document.getElementById('agonie-verdict').textContent='';
+  document.getElementById('agonie-verdict').className='agonie-verdict';
+  document.getElementById('agonie-back').style.display='none';
+  document.getElementById('agonie-btn').style.display='flex';
+  document.getElementById('agonie-bg').classList.add('show');
+}
+function renderAgonie(){
+  document.getElementById('cases-mort').innerHTML=[0,1,2].map(i=>`<div class="case-dot mort-dot${i<AG.mort?' filled':''}"></div>`).join('');
+  document.getElementById('cases-vie').innerHTML=[0,1,2].map(i=>`<div class="case-dot vie-dot${i<AG.vie?' filled':''}"></div>`).join('');
+}
+function rollAgonie(){
+  if(AG.done) return;
+  const die=Math.floor(Math.random()*20)+1;
+  const resEl=document.getElementById('agonie-result'),subEl=document.getElementById('agonie-sub');
+  resEl.textContent=die;
+  let mG=0,vG=0,sub='';
+  if(die===1){mG=2;sub='1 naturel — deux cases vers la mort !';resEl.className='agonie-die-result mort';}
+  else if(die<=10){mG=1;sub='Une case vers la mort.';resEl.className='agonie-die-result mort';}
+  else if(die===20){vG=2;sub='20 naturel — deux cases vers la vie !';resEl.className='agonie-die-result vie';}
+  else{vG=1;sub='Une case vers la vie.';resEl.className='agonie-die-result vie';}
+  AG.mort=Math.min(3,AG.mort+mG);AG.vie=Math.min(3,AG.vie+vG);
+  subEl.textContent=sub;renderAgonie();
+  if(AG.mort>=3){AG.done=true;setTimeout(()=>{
+    const v=document.getElementById('agonie-verdict');v.textContent='Vous êtes mort.';v.className='agonie-verdict mort';
+    document.getElementById('agonie-btn').style.display='none';document.getElementById('agonie-back').style.display='inline-block';},400);}
+  else if(AG.vie>=3){AG.done=true;setTimeout(()=>{
+    const v=document.getElementById('agonie-verdict');v.textContent='Vous êtes stabilisé.';v.className='agonie-verdict vie';
+    document.getElementById('agonie-btn').style.display='none';document.getElementById('agonie-back').style.display='inline-block';},400);}
+}
+function closeAgonie(){
+  document.getElementById('agonie-bg').classList.remove('show');
+  if(AG.vie>=3){c().pdvCur=0;render();saveState();toast('Stabilisé — 0/'+c().pdvMax+' Pdv.');}
+}
+
+// ══ CONFIG SAVE ══
+function saveConfig(){
+  const ch=c();
+  const g=id=>parseInt(document.getElementById('ci-'+id)?.value)||0;
+  const nm=document.getElementById('ci-name')?.value?.trim(); if(nm) ch.name=nm;
+  const fam=document.getElementById('ci-famille')?.value; if(fam) ch.famille=fam;
+  ch.niveau=Math.max(1,g('niveau'));
+  ch.pdvMax=g('pdvMax'); ch.pdvCur=Math.min(g('pdvCur'),ch.pdvMax);
+  ch.init=g('init');
+  CARACS.forEach(n=>{ch.mods[n]=g('m'+n);});
+  ch.chaBase = ch.mods.CHA; // Mettre à jour le CHA de base
+  // Save voie dropdown selections
+  const ddPeuple=document.getElementById('dd-peuple'); if(ddPeuple){const ch2=c();ensureVoies(ch2);ch2.peuple=ddPeuple.value;}
+  const ddCulture=document.getElementById('dd-culture'); if(ddCulture){c().culture=ddCulture.value;}
+  const ddV1=document.getElementById('dd-voie1'); if(ddV1){c().voie1=ddV1.value;}
+  const ddV2=document.getElementById('dd-voie2'); if(ddV2){c().voie2=ddV2.value;}
+  const ddV3=document.getElementById('dd-voie3'); if(ddV3){c().voie3=ddV3.value;}
+  render();saveState();toast('✦ Configuration enregistrée');
+}
+
+// ══ MODAL ══
+function openModal(){
+  document.getElementById('char-list').innerHTML=S.chars.map((ch,i)=>`
+    <div class="ci${i===S.idx?' sel':''}" onclick="selChar(${i})">
+      <div class="ci-av">${ch.name[0].toUpperCase()}</div>
+      <div class="ci-info"><div class="cn">${ch.name}</div>
+        <div class="cs">${ch.pdvCur}/${ch.pdvMax} Pdv · Niv ${ch.niveau||1} · ${ch.famille||'?'}</div></div>
+      <span class="ci-chk">✓</span></div>`).join('');
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+function selChar(i){S.idx=i;closeModal();render();saveState();toast('Personnage : '+c().name);}
+function newChar(){
+  const sheet=document.querySelector('.modal-sheet');
+  sheet.innerHTML=`<div class="modal-handle"></div>
+    <div class="modal-ttl">&#10022; Nouveau personnage &#10022;</div>
+    <div style="padding:0 16px 16px">
+      <div class="cfg-row" style="margin-bottom:12px;"><label>Nom du personnage</label></div>
+      <input id="new-char-input" type="text" placeholder="Ex : Ragnar..."
+        style="width:100%;padding:12px 14px;background:rgba(0,0,0,0.35);border:1px solid var(--border);
+               border-radius:var(--r);color:var(--parch);font-family:'Cinzel',serif;font-size:16px;
+               outline:none;transition:border-color .2s;margin-bottom:14px;"
+        onfocus="this.style.borderColor='var(--gold)'"
+        onblur="this.style.borderColor='var(--border)'"
+        onkeydown="if(event.key==='Enter') confirmNewChar()"/>
+      <button class="save-btn" onclick="confirmNewChar()">Créer &amp; configurer</button>
+      <div style="text-align:center;margin-top:12px;">
+        <span onclick="resetModal()" style="font-family:'Cinzel',serif;font-size:11px;
+          color:var(--muted);cursor:pointer;letter-spacing:.06em;">Annuler</span></div></div>`;
+  setTimeout(()=>document.getElementById('new-char-input')?.focus(),50);
+}
+function confirmNewChar(){
+  const input=document.getElementById('new-char-input');
+  const name=input?.value?.trim();
+  if(!name){if(input)input.style.borderColor='var(--blood2)';return;}
+  S.chars.push(mkChar(name));S.idx=S.chars.length-1;
+  closeModal();resetModal();render();saveState();goto('config');
+  toast('✦ '+name+' créé !');
+}
+function resetModal(){
+  const sheet=document.querySelector('.modal-sheet');
+  sheet.innerHTML=`<div class="modal-handle"></div>
+    <div class="modal-ttl">&#10022; Choisir un personnage &#10022;</div>
+    <div class="char-list" id="char-list"></div>
+    <div class="modal-new" onclick="newChar()">+ Créer un nouveau personnage</div>`;
+}
+
+// ══ LEVEL UP ══
+let pendingLevelUp = null;
+
+function promptNiveauUp(){
+  const ch = c();
+  document.getElementById('lu-next-niv').textContent = (ch.niveau||1) + 1;
+  document.getElementById('lu-confirm').style.display = 'block';
+  document.getElementById('lu-summary').style.display = 'none';
+  pendingLevelUp = null;
+  document.getElementById('levelup-bg').classList.add('show');
+}
+
+function closeLevelUp(){
+  document.getElementById('levelup-bg').classList.remove('show');
+  pendingLevelUp = null;
+}
+
+function confirmLevelUp(){
+  const ch = c();
+  const niv = (ch.niveau||1) + 1;
+
+  // Dé de vie selon famille
+  const deDe = ch.famille==='Combattant' ? 10 : ch.famille==='Aventurier' ? 8 : 6;
+  const pvGain = Math.floor(Math.random() * deDe) + 1;
+
+  // Scores d'attaque avant / après
+  const oldNiv = ch.niveau||1;
+  const bonusFam = ch.famille==='Combattant'?2:ch.famille==='Aventurier'?1:0;
+  const bonusMag = ch.famille==='Mystique'?2:0;
+  const oldC = (ch.mods.FOR||0) + oldNiv + bonusFam;
+  const oldD = (ch.mods.DEX||0) + oldNiv + bonusFam;
+  const oldM = (ch.mods.INT||0) + oldNiv + bonusMag;
+  const newC = oldC + 1;
+  const newD = oldD + 1;
+  const newM = oldM + 1;
+
+  // PC max (recalculé après montée)
+  // pcMax calculé sur le CHA de base (pas le CHA courant réduit par dépenses de PC)
+  const pcMax = 2 + (ch.chaBase!==undefined ? ch.chaBase : ch.mods.CHA||0) + (ch.famille==='Aventurier'?2:0);
+
+  pendingLevelUp = { niv, pvGain, pcMax };
+
+  // Build summary rows
+  const rows = [
+    { icon:'❤', label:'Points de vie max', val:`+${pvGain} (1d${deDe})`, highlight:false },
+    { icon:'⚔', label:'Attaque Contact',   val:`${sign(oldC)} → <span class="new-val">${sign(newC)}</span>` },
+    { icon:'🏹', label:'Attaque Distance',  val:`${sign(oldD)} → <span class="new-val">${sign(newD)}</span>` },
+    { icon:'✨', label:'Attaque Magique',   val:`${sign(oldM)} → <span class="new-val">${sign(newM)}</span>` },
+    { icon:'⭐', label:'Points de chance',  val:`Remis à <span class="new-val">${pcMax}</span> PC`, highlight:false },
+    { icon:'📖', label:'Points de rang',    val:'2 points de rang à distribuer', highlight:false },
+  ];
+
+  document.getElementById('lu-rows').innerHTML = rows.map(r =>
+    `<div class="lu-row${r.highlight?' highlight':''}">
+      <div class="lu-icon">${r.icon}</div>
+      <div class="lu-text">
+        <div class="lu-label">${r.label}</div>
+        <div class="lu-val">${r.val}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  document.getElementById('lu-confirm').style.display = 'none';
+  document.getElementById('lu-summary').style.display = 'block';
+}
+
+function acceptLevelUp(){
+  if(!pendingLevelUp) return;
+  const ch = c();
+  const { niv, pvGain, pcMax } = pendingLevelUp;
+
+  ch.niveau  = niv;
+  ch.pdvMax  = (ch.pdvMax||10) + pvGain;
+  ch.pdvCur  = Math.min(ch.pdvCur, ch.pdvMax); // ne dépasse pas le max
+
+  // Remettre CHA à sa valeur de base (chaBase), ce qui remet PC à son max
+  ch.mods.CHA = ch.chaBase !== undefined ? ch.chaBase : ch.mods.CHA;
+
+  pendingLevelUp = null;
+  closeLevelUp();
+  render();
+  saveState();
+  toast(`✦ Niveau ${niv} atteint ! +${pvGain} Pdv max`);
+}
+
+// ══ TOAST ══
+let tt;
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400);
+}
+// ══ ARMES DATA ══
+const ARMES_BASE = {
+  contact:[
+    {nom:'Bâton',dm:'1d6',mod:'FOR'},{nom:'Dague',dm:'1d4',mod:'FOR'},
+    {nom:'Mains nues',dm:'1d4',mod:'FOR'},{nom:'Hache de bûcheron',dm:'2d4',mod:'FOR'},
+    {nom:'Épée longue',dm:'1d8',mod:'FOR'},{nom:'Hache à une main',dm:'1d8',mod:'FOR'},
+    {nom:'Marteau de guerre',dm:'1d6',mod:'FOR'},{nom:'Masse d\'armes',dm:'1d6',mod:'FOR'},
+    {nom:'Épée à deux mains',dm:'2d6',mod:'FOR'},{nom:'Épée bâtarde',dm:'1d12',mod:'FOR'},
+    {nom:'Marteau à deux mains',dm:'3d4',mod:'FOR'},{nom:'Hache à deux mains',dm:'2d6',mod:'FOR'},
+    {nom:'Épieu',dm:'1d6',mod:'FOR'},{nom:'Lance',dm:'1d8',mod:'FOR'},
+    {nom:'Lance de cavalerie',dm:'2d6',mod:'FOR'},{nom:'Pique',dm:'1d8',mod:'FOR'},
+    {nom:'Épée courte',dm:'1d6',mod:'FOR'},{nom:'Main gauche',dm:'1d4',mod:'FOR'},
+    {nom:'Rapière',dm:'1d6',mod:'FOR'},
+  ],
+  distance:[
+    {nom:'Couteau de lancer',dm:'1d4',mod:'DEX',portee:'10m'},
+    {nom:'Hachette lancée',dm:'1d6',mod:'DEX',portee:'5m'},
+    {nom:'Javelot',dm:'1d6',mod:'FOR',portee:'20m'},
+    {nom:'Arc composite',dm:'1d6',mod:'FOR',portee:'50m'},
+    {nom:'Arc court',dm:'1d6',mod:'-',portee:'30m'},
+    {nom:'Arc long',dm:'1d8',mod:'-',portee:'50m'},
+    {nom:'Arbalète légère',dm:'2d4',mod:'-',portee:'30m'},
+    {nom:'Arbalète lourde',dm:'3d4',mod:'-',portee:'60m'},
+    {nom:'Arbalète à répétition',dm:'2d4',mod:'-',portee:'60m'},
+    {nom:'Fronde',dm:'1d4',mod:'-',portee:'20m'},
+    {nom:'Dague lancée',dm:'1d4',mod:'-',portee:'5m'},
+  ],
+  magique:[
+    {nom:'Sort de base',dm:'1d6',mod:'INT'},
+    {nom:'Sort moyen',dm:'1d8',mod:'INT'},
+    {nom:'Sort puissant',dm:'2d6',mod:'INT'},
+    {nom:'Sort dévastateur',dm:'3d6',mod:'INT'},
+  ]
+};
+
+function getArmes() {
+  // Merge base + custom (stored in S.customArmes)
+  const custom = S?.customArmes || {contact:[],distance:[],magique:[]};
+  return {
+    contact:   [...ARMES_BASE.contact,   ...custom.contact],
+    distance:  [...ARMES_BASE.distance,  ...custom.distance],
+    magique:   [...ARMES_BASE.magique,   ...custom.magique],
+  };
+}
+
+function lancerDe(dmStr) {
+  const m=dmStr.match(/(\d+)d(\d+)/);
+  if(!m) return{total:0,detail:'0'};
+  const nb=parseInt(m[1]),faces=parseInt(m[2]);
+  let total=0,parts=[];
+  for(let i=0;i<nb;i++){const r=Math.floor(Math.random()*faces)+1;total+=r;parts.push(r);}
+  return{total,detail:parts.join('+')+` (${dmStr})`};
+}
+
+// ══ STATE ══
+const CARACS=['FOR','DEX','CON','INT','SAG','CHA'];
+const STORAGE_KEY='grimoire_v3';
+
+function mkChar(name,mods,pdvMax,init,niveau,famille,armes){
+  const m = mods||{FOR:3,DEX:3,CON:3,INT:3,SAG:3,CHA:3};
+  return{name,niveau:niveau||1,famille:famille||'Aventurier',
+    pdvMax:pdvMax||37,pdvCur:pdvMax||37,init:init||5,
+    mods:m,
+    chaBase: m.CHA||0, // CHA de base, non affecté par les dépenses de PC
+    armes:armes||{contact:{main:0,off:-1},distance:{main:0},magique:{main:0}}
+  };
+}
+
+const DEFAULT_STATE={
+  idx:0,
+  chars:[
+    mkChar('Démo',{FOR:0,DEX:0,CON:0,INT:0,SAG:0,CHA:0},10,0,1,'Aventurier'),
+  ],
+  butin:{or:0,argent:0,cuivre:0,tresors:''},
+  customArmes:{contact:[],distance:[],magique:[]},
+};
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const s=JSON.parse(raw);
+    if(!s.butin) s.butin={or:0,argent:0,cuivre:0,tresors:''};
+    if(!s.customArmes) s.customArmes={contact:[],distance:[],magique:[]};
+    s.chars.forEach(ch=>{
+      if(!ch.niveau)  ch.niveau=1;
+      if(!ch.famille) ch.famille='Aventurier';
+      // Migrate old armes format
+      if(!ch.armes || typeof ch.armes.contact==='number'){
+        const old=ch.armes||{contact:0,distance:0,magique:0};
+        ch.armes={
+          contact:{main:typeof old.contact==='number'?old.contact:0, off:-1},
+          distance:{main:typeof old.distance==='number'?old.distance:0},
+          magique:{main:typeof old.magique==='number'?old.magique:0},
+        };
+      }
+      if(ch.armes.contact.off===undefined) ch.armes.contact.off=-1;
+      // Migration : stocker le chaBase si absent
+      if(ch.chaBase===undefined) ch.chaBase = ch.mods.CHA||0;
+      // Migration : voies
+      if(!ch.voies) ch.voies={};
+      if(ch.peuple===null||ch.peuple===undefined) ch.peuple='';
+      if(ch.culture===null||ch.culture===undefined) ch.culture='';
+      if(!ch.voie1) ch.voie1='';
+      if(!ch.voie2) ch.voie2='';
+      if(!ch.voie3) ch.voie3='';
+      delete ch.voiesChoisies;
+    });
+    return s;
+  }catch(e){return JSON.parse(JSON.stringify(DEFAULT_STATE));}
+}
+
+function saveState(){
+  const or=document.getElementById('butin-or');
+  const ag=document.getElementById('butin-argent');
+  const cu=document.getElementById('butin-cuivre');
+  const tr=document.getElementById('butin-tresors');
+  if(or) S.butin.or     =parseInt(or.value)||0;
+  if(ag) S.butin.argent =parseInt(ag.value)||0;
+  if(cu) S.butin.cuivre =parseInt(cu.value)||0;
+  if(tr) S.butin.tresors=tr.value;
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
+}
+
+const S=loadState();
+const c=()=>S.chars[S.idx];
+
+// ══ FORMULES ══
+function getModContact(ch){
+  const base=(ch.mods.FOR||0)+(ch.niveau||1);
+  return base+(ch.famille==='Combattant'?2:ch.famille==='Aventurier'?1:0);
+}
+function getModDistance(ch){
+  const base=(ch.mods.DEX||0)+(ch.niveau||1);
+  return base+(ch.famille==='Combattant'?2:ch.famille==='Aventurier'?1:0);
+}
+function getModMagique(ch){
+  const base=(ch.mods.INT||0)+(ch.niveau||1);
+  return base+(ch.famille==='Mystique'?2:0);
+}
+function getPM(ch){return(ch.niveau||1)+(ch.mods.SAG||0)+(ch.famille==='Mystique'?(ch.niveau||1):0);}
+function getPC(ch){return 2+(ch.mods.CHA||0)+(ch.famille==='Aventurier'?2:0);}
+function sign(n){return n>=0?'+'+n:''+n;}
+
+// ══ STAT BAR (common component) ══
+function renderStatBar(id, ch, subtitle){
+  const el=document.getElementById(id); if(!el) return;
+  el.innerHTML=`
+    <div class="sb-left">
+      <div class="sb-name">${ch.name}</div>
+      <div class="sb-sub">${subtitle||ch.famille+' · Niv '+ch.niveau}</div>
+    </div>
+    <div class="sb-right">
+      <div class="pdv-block">
+        <div class="pdv-num">${ch.pdvCur}/${ch.pdvMax}</div>
+        <div class="pdv-lbl">Pdv</div>
+      </div>
+      <div class="badge"><div class="bval">${ch.init}</div><div class="blbl">Init</div></div>
+      <div class="badge" onclick="promptNiveauUp()" style="cursor:pointer;border-color:rgba(184,134,11,0.6);" title="Monter de niveau"><div class="bval">${ch.niveau}</div><div class="blbl">Niv ▲</div></div>
+      <div class="badge blue"><div class="bval">${getPM(ch)}</div><div class="blbl">PM</div></div>
+      <div class="badge purple"><div class="bval">${getPC(ch)}</div><div class="blbl">PC</div></div>
+    </div>`;
+}
+
+// ══ NAV ══
+const TABS=[
+  {id:'jet',    icon:'🎲',lbl:'Jet'},
+  {id:'attaque',icon:'⚔️',lbl:'Attaque'},
+  {id:'soins',  icon:'🩸',lbl:'Soins'},
+  {id:'butin',  icon:'💰',lbl:'Butin'},
+  {id:'voies',  icon:'📖',lbl:'Voies'},
+  {id:'config', icon:'⚙️',lbl:'Config'},
+];
+function navHTML(active){
+  return TABS.map(t=>`<button class="nav-btn${t.id===active?' active':''}" onclick="goto('${t.id}')">
+    <span class="nav-icon">${t.icon}</span>${t.lbl}</button>`).join('');
+}
+['jet','atk','soi','but','voi','cfg'].forEach((k,i)=>{
+  document.getElementById('nav-'+k).innerHTML=navHTML(TABS[i].id);
+});
+function goto(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  render();
+}
+
+// ══ RENDER ══
+// ══════════════════════════════════════════
+// VOIES — données et logique
+// ══════════════════════════════════════════
+
+
+// ══ BOOT ══
+render();
+['butin-or','butin-argent','butin-cuivre','butin-tresors'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el) el.addEventListener('input',saveState);
+});
+if('serviceWorker' in navigator)
+  window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+
+
+
+</script>
+</body>
+</html>
